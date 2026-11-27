@@ -24,11 +24,11 @@ Open **https://errolemoments.github.io/newspaper-music-player/** in Chrome, then
 - **Windows** downloads new versions in the background and asks you to restart.
 - **Mac and Android** check GitHub every few hours (or Sources → Check for updates) and show a bar with a Download button. On Android, open the downloaded APK and it installs over the old one, keeping your data.
 - To publish an update: raise `version` in package.json (e.g. 1.0.1) and push to main. The workflow builds everything and creates the release the apps look for.
-- The repo must be **public** for the apps to see releases without a password. Nothing secret is in the code; your Plex and GitHub tokens stay on each device.
+- The repo must be **public** for the apps to see releases without a password. Nothing secret is in the code; your Plex sign-in stays on each device.
 
 ## Sync between Mac, PC and Android
-Sources → **Sign in with Google** in the web app on each device, once. You stay signed in (Firebase Authentication), and data syncs live through a private Firestore document only your account can read. (The Mac and Windows installers use a GitHub token instead, under "Use a GitHub token instead".)
-Loves, liner notes, pins, listening history, play counts and accent colour sync through one private gist named `thuyca-sync.json`. The newest change wins, and play counts add up across devices. Plex loves (as 5-star ratings) and plays also sync through your Plex server.
+Sources → **Sign in with Google** in the web app on each device, once. You stay signed in (Firebase Authentication), and data syncs live through a private Firestore document only your account can read. On a Mac or PC, install the web app from Chrome or Edge and sign in there.
+Loves, liner notes, pins, listening history, play counts and accent colour sync through your Google account. The newest change wins, and play counts add up across devices. Plex loves (as 5-star ratings) and plays also sync through your Plex server.
 
 ## Android signing
 `build/android-debug.keystore` signs every APK with the same key, so updates install over the old version. Anyone with this repo could sign an app as The Newspaper, which only matters if you install an APK from somewhere other than your own Releases page.

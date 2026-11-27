@@ -666,7 +666,6 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <h3>Sync</h3>
         <p class="note">Sign in with the same Google account on each device and your loves, liner notes, pins, history and play counts stay the same everywhere. They're kept in a hidden The Newspaper folder in your Google Drive that only this app can see. Plex loves and plays also sync through Plex.</p>
         <div class="row"><button class="btn hot slim" id="gIn">Sign in with Google</button><button class="btn slim" id="syncNow">Sync now</button><button class="btn slim" id="syncOff">Sign out</button></div>
-        <button class="back small" id="syncOn" style="min-height:36px">Use a GitHub token instead</button>
         <div class="status" id="syncMsg">Sync is off.</div>
         <h3>Updates</h3>
         <div class="status" id="updMsg"></div>
@@ -1203,7 +1202,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
  else if(e.key==='l')toggleLove(S.cur);else if(e.key==='n')$('#bStory').click();else if(e.key==='Escape'){$('#jump').classList.remove('on')}
  else if(/^[1-9]$/.test(e.key)&&PIV[+e.key-1])go(PIV[+e.key-1][0])});
 
-/* ---------- sync (private GitHub gist) ---------- */
+/* ---------- sync (Google; an older GitHub gist option still works for anyone already using it) ---------- */
 const GF='thuyca-sync.json';let syncing=false,syncT=null;
 const smsg=t=>{$('#syncMsg').textContent=t};
 function payload(){return{v:2,app:'thuy-ca',loved:S.loved,notes:S.notes,pins:S.pins,meta:S.meta,hist:S.hist,dstats:S.dstats,accent:S.accent,pack:S.pack,subs:S.subs,favR:S.favR,podPos:S.podPos}}
@@ -1243,7 +1242,7 @@ async function gWrite(out){lastPushed=out;await FB.fs.setDoc(FB.fs.doc(FB.db,'us
 const isG=()=>S.sync?.type==='google';
 
 async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;
- if(isG()&&!fbUser){if(!IS_PWA){smsg('Google sync works in the web app. Use a GitHub token on this device.');return}try{await fbLoad()}catch(e){smsg("Couldn't load Google sign-in. Check your connection.");return}if(!fbUser){smsg('Tap Sign in with Google to sync.');return}}
+ if(isG()&&!fbUser){if(!IS_PWA){smsg('Google sync works in the web app. Open errolemoments.github.io/newspaper-music-player in Chrome or Edge and install it.');return}try{await fbLoad()}catch(e){smsg("Couldn't load Google sign-in. Check your connection.");return}if(!fbUser){smsg('Tap Sign in with Google to sync.');return}}
  syncing=true;smsg('Syncing…');
  try{const txt=isG()?await gRead():await ghRead();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());if(out!==txt)await (isG()?gWrite(out):ghWrite(out));
   S.sync.last=Date.now();save('pv.sync',S.sync);const n=Object.keys(S.dstats).length;
@@ -1251,15 +1250,13 @@ async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google 
  catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}
   smsg(/401/.test(e.message)&&!isG()?'GitHub refused the token. Turn sync off and on with a new token.':`Sync didn't finish (${e.code||e.message}). It will try again.`)}finally{syncing=false}}
 function queueSync(){if(!S.sync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
-$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper web app at errolemoments.github.io/newspaper-music-player. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
+$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper web app at errolemoments.github.io/newspaper-music-player. Install it from Chrome or Edge on this device too, then sign in there.');return}
  if(!FB){smsg('Getting Google sign-in ready… tap again in a moment.');fbLoad().then(()=>smsg('Ready. Tap Sign in with Google.')).catch(()=>smsg("Couldn't load Google sign-in. Check your connection."));return}
  const pr=new FB.au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});smsg('Opening Google…');
  FB.au.signInWithPopup(FB.auth,pr).then(r=>{smsg(`Signed in as ${r.user.email}. Syncing…`)}).catch(e=>{
   if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return FB.au.signInWithRedirect(FB.auth,pr);
   smsg(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'Google sign-in was closed before it finished.':`Google sign-in didn't finish (${e.code||e.message}).`)})};
 $('#syncNow').onclick=()=>syncNow(true);
-$('#syncOn').onclick=()=>openModal('Turn on sync','',S.sync?.token||'',v=>{v=v.trim();if(!/^(ghp_|github_pat_)/.test(v))return toast('That does not look like a GitHub token');S.sync={type:'github',token:v,gist:null};save('pv.sync',S.sync);syncNow(true)},
- 'Create a GitHub token that can only use gists, then paste it here. Use a token from the same GitHub account on every device. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=The%20Newspaper%20sync" target="_blank" rel="noopener">Create the token on GitHub</a>');
 $('#syncOff').onclick=()=>{if(isG()&&FB)FB.au.signOut(FB.auth).catch(()=>{});if(fbUnsub){fbUnsub();fbUnsub=null}S.sync=null;save('pv.sync',null);smsg('Signed out. Your data stays on this device.')};
 if(IS_PWA)fbLoad().catch(()=>{});
 if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
