@@ -1422,16 +1422,25 @@ $('#pane-mixes').addEventListener('click',e=>{const tb=e.target.closest('[data-c
 let artRes={users:[],tracks:[],recs:[]},artTok=0;
 $('#artForm').onsubmit=async e=>{e.preventDefault();const q=$('#artQ').value.trim();if(!q)return;if(!CAN_NET)return toast('Search works in the installed app');const my=++artTok,el=$('#artRes');
  el.innerHTML='<p class="muted">Searching…</p>';const enc=encodeURIComponent(q);
- const [us,ts]=await Promise.all([aud(`/users/search?query=${enc}`).catch(()=>null),aud(`/tracks/search?query=${enc}`).catch(()=>null)]);
+ /* fix typos first: iTunes knows the proper spelling of almost every artist ("skrilex" -> Skrillex) */
+ const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
+ const itP=itunes(`search?entity=musicArtist&limit=1&term=${enc}`).then(r=>r.results?.[0]?.artistName||'').catch(()=>'');
+ let [us,ts,canon]=await Promise.all([aud(`/users/search?query=${enc}`).catch(()=>null),aud(`/tracks/search?query=${enc}`).catch(()=>null),itP]);
  if(my!==artTok)return;
- const users=(us?.data||[]).filter(u=>u.track_count>0&&!u.is_deactivated).sort((a,b)=>(b.is_verified-a.is_verified)||(b.follower_count-a.follower_count)).slice(0,5);
- const tracks=(ts?.data||[]).filter(audOK).map(audTrack).slice(0,20);
- const liveName=(users[0]&&users[0].is_verified?users[0].name:q).replace(/["\\]/g,'');
+ const nq=norm(q),nc=norm(canon);
+ if(nc&&nc!==nq){const [u2,t2]=await Promise.all([aud(`/users/search?query=${encodeURIComponent(canon)}`).catch(()=>null),aud(`/tracks/search?query=${encodeURIComponent(canon)}`).catch(()=>null)]);
+  if(my!==artTok)return;us={data:[...(u2?.data||[]),...(us?.data||[])]};ts={data:[...(t2?.data||[]),...(ts?.data||[])]}}
+ const want=[nq,nc].filter(Boolean),score=n=>{n=norm(n);return want.some(w=>n===w)?0:want.some(w=>n.startsWith(w)||n.includes(w))?1:want.some(w=>w.split(' ').every(p=>n.includes(p)))?2:3};
+ const uSeen=new Set(),users=(us?.data||[]).filter(u=>u.track_count>0&&!u.is_deactivated&&!uSeen.has(u.id)&&uSeen.add(u.id))
+  .map(u=>[score(u.name),u]).sort((a,b)=>a[0]-b[0]||(b[1].is_verified-a[1].is_verified)||(b[1].follower_count-a[1].follower_count)).filter((x,i,a)=>x[0]<3||a[0][0]===3).map(x=>x[1]).slice(0,5);
+ const tSeen=new Set(),tracks=(ts?.data||[]).filter(t=>audOK(t)&&(t.duration||0)>=45&&!tSeen.has(t.id)&&tSeen.add(t.id))
+  .map((t,i)=>[Math.min(score(t.user?.name),score(t.title)+1),i,t]).sort((a,b)=>a[0]-b[0]||(b[2].user?.is_verified-a[2].user?.is_verified)||a[1]-b[1]).map(x=>audTrack(x[2])).slice(0,20);
+ const liveName=(canon||q).replace(/["\\]/g,'');
  const recs=await iaSearch(`mediatype:etree AND collection:etree AND creator:("${liveName}")`,8).catch(()=>[]);if(my!==artTok)return;
- artRes={users,tracks,recs:recs.filter(d=>[].concat(d.creator||'').join(' ').toLowerCase().trim()===liveName.toLowerCase())};
- if(!us&&!ts){el.innerHTML=`<p class="muted">Search couldn't connect just now. Check your connection and try again.</p>`;return}
+ artRes={users,tracks,recs:recs.filter(d=>norm([].concat(d.creator||'').join(' '))===norm(liveName))};
+ if(!us?.data&&!ts?.data){el.innerHTML=`<p class="muted">Search couldn't connect just now. Check your connection and try again.</p>`;return}
  el.innerHTML=(users.length?`<h3>Artists</h3>`+users.map((u,i)=>`<div class="song" data-au="${i}"><img src="${esc(u.profile_picture?.['150x150']||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(u.name)}${u.is_verified?' ✓':''}</b><small>${plays(u.follower_count)} followers · ${u.track_count} tracks</small></div><span class="d">play</span><span></span></div>`).join(''):'')
-  +(tracks.length?`<h3>Songs</h3>`+tracks.map((t,i)=>audRow(t,i,'data-at')).join(''):'')
+  +(nc&&nc!==nq?`<p class="muted small">Showing results for <b>${esc(canon)}</b></p>`:'')+(tracks.length?`<h3>Songs</h3>`+tracks.map((t,i)=>audRow(t,i,'data-at')).join(''):'')
   +(artRes.recs.length?`<h3>Live shows</h3><p class="muted small">Concert recordings the band allows fans to share.</p>`+artRes.recs.map((d,i)=>`<div class="song" data-rec="${i}"><img src="https://archive.org/services/img/${esc(encodeURIComponent(d.identifier))}" alt="" loading="lazy"><div><b>${esc([].concat(d.title||d.identifier).join(' '))}</b><small>${esc([].concat(d.creator||'').join(', '))}${d.year?' · '+esc(d.year):''}</small></div><span class="d"></span><span></span></div>`).join(''):'')
   ||`<p class="muted">Nothing free turned up for “${esc(q)}”. Big-label artists usually aren't on free services, so play them from your own collection or Plex.</p>`};
 $('#artRes').onclick=async e=>{const u=e.target.closest('[data-au]');
