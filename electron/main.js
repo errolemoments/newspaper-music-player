@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 380,
     minHeight: 600,
     backgroundColor: '#000000',
-    title: 'Thuy Ca',
+    title: 'Thuy Nova',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     autoHideMenuBar: true,
     webPreferences: {

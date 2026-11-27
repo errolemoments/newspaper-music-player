@@ -7,10 +7,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%231ba1e2%22/%3E%3Cpath d=%22M50 14C50 14 25 43 25 61a25 25 0 0 0 50 0C75 43 50 14 50 14Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M20 60q7.5-9 15 0t15 0t15 0t15 0%22 fill=%22none%22 stroke=%22%231ba1e2%22 stroke-width=%225.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
-<title>Thuy Ca</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%231d1748%22%2F%3E%3Cg%20transform%3D%22rotate%28-18%2050%2056%29%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2256%22%20rx%3D%2243%22%20ry%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a4c%22%20stroke-width%3D%225%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M50%2013C50%2013%2026%2042%2026%2060a24%2024%200%200%200%2048%200C74%2042%2050%2013%2050%2013Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M36%2078q3.5-4.5%207%200t7%200t7%200t7%200%22%20fill%3D%22none%22%20stroke%3D%22%231d1748%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cg%20transform%3D%22rotate%28-18%2050%2056%29%22%3E%3Cpath%20d%3D%22M7%2056a43%2012%200%200%200%2086%200%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a4c%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M80%2010c1%205%203%207%208%208c-5%201-7%203-8%208c-1-5-3-7-8-8c5-1%207-3%208-8z%22%20fill%3D%22%23ffd36e%22%2F%3E%3C%2Fsvg%3E">
+<title>Thuy Nova</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Space+Mono:wght@400;700&family=Righteous&family=VT323&family=Orbitron:wght@400;600;800&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Audiowide&family=Exo+2:wght@300;400;600&family=Space+Mono:wght@400;700&family=Righteous&family=VT323&family=Orbitron:wght@400;600;800&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm and fluid, "water song": big lowercase words, very little chrome, ripples instead of ornament
    IDEA: a handheld player's panorama, where headings run off the edge like a wide poster
@@ -319,6 +319,57 @@ body.np-on .mini{display:none}
 .deco .floor{position:absolute;left:-20%;right:-20%;bottom:0;height:46%;background-image:linear-gradient(var(--m1) 1px,transparent 1px),linear-gradient(90deg,var(--m1) 1px,transparent 1px);background-size:56px 40px;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;opacity:.4;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}
 @keyframes spin{to{rotate:360deg}}
 @media(prefers-reduced-motion:reduce){.deco .planet{animation:none}}
+
+/* ---------- Retro Future pack: space-age sunset, chrome lettering, starfield, porthole ---------- */
+:root[data-pack=nova]{--bg:#0c0a24;--ink:#fff3e6;--mute:#a7a1d8;--dim:#3b3576;--line:#262059;--card:rgba(34,28,90,.55);--soft:#e8defd;--hi:#ffd36e;--edge:#5d52c0;--ph:#221d58;--tile:rgba(43,35,108,.6);--mini:rgba(12,10,36,.92);--card2:rgba(24,20,66,.95);--toastbg:#ff4f9a;--hfont:Audiowide,"Segoe UI",sans-serif;--s1:#ffd36e;--s2:#ff8a4c;--s3:#ff4f9a;--s4:#8a4dff;--cy:#41f2ff;--m1:#ff4f9a}
+:root[data-pack=nova] body{font-family:"Exo 2","Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 520px at 88% 112%,rgba(255,79,154,.26),transparent 60%),radial-gradient(800px 600px at -5% -5%,rgba(138,77,255,.24),transparent 60%),var(--bg);background-attachment:fixed}
+:root[data-pack=nova] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.3px 1.3px at 12% 22%,#fff 60%,transparent),radial-gradient(1px 1px at 72% 12%,#fff 60%,transparent),radial-gradient(1.6px 1.6px at 42% 68%,#ffe9b0 60%,transparent),radial-gradient(1px 1px at 88% 48%,#fff 60%,transparent),radial-gradient(1px 1px at 28% 88%,#cfe9ff 60%,transparent),radial-gradient(1.3px 1.3px at 58% 38%,#fff 60%,transparent),radial-gradient(1px 1px at 5% 60%,#fff 60%,transparent);background-size:340px 340px;animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.9}to{opacity:.35}}
+:root[data-pack=nova] header.top{background:linear-gradient(var(--bg) 70%,transparent)}
+:root[data-pack=nova] .pivots button{font-size:clamp(26px,4.6vw,42px);letter-spacing:.01em}
+:root[data-pack=nova] .pivots button.on,:root[data-pack=nova] .np-title,:root[data-pack=nova] .hero-name,:root[data-pack=nova] .hub-word,:root[data-pack=nova] .fitsum,:root[data-pack=nova] .stat b{background:linear-gradient(180deg,#fff 0%,#ffeec2 40%,#ff9a5a 52%,#ff4f9a 76%,#a66bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-pack=nova] .hub-word{opacity:.22}
+:root[data-pack=nova] .giant{opacity:.06}
+:root[data-pack=nova] .np-artist{color:var(--cy);letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+:root[data-pack=nova] .btn,:root[data-pack=nova] .chip{border-radius:999px;border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--s1),var(--s3),var(--s4)) border-box;color:var(--ink)}
+:root[data-pack=nova] .btn:hover{box-shadow:0 0 20px rgba(255,79,154,.45);color:var(--ink);background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--s1),var(--s3),var(--s4)) border-box}
+:root[data-pack=nova] .btn.hot,:root[data-pack=nova] .chip.on,:root[data-pack=nova] .btn.hot:hover{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s4)) border-box;color:#fff}
+:root[data-pack=nova] input:not([type=range]):not([type=checkbox]),:root[data-pack=nova] select,:root[data-pack=nova] textarea{border-radius:14px;border:1px solid var(--edge);background:rgba(20,16,60,.7)}
+:root[data-pack=nova] .card,:root[data-pack=nova] .status,:root[data-pack=nova] .modal .box{border-radius:20px;border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root[data-pack=nova] .mt{border-radius:22px}
+:root[data-pack=nova] .mt:not(.plain){background:linear-gradient(150deg,var(--s1),var(--s2) 35%,var(--s3) 68%,var(--s4))}
+:root[data-pack=nova] .mt.plain{border:1px solid var(--edge);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root[data-pack=nova] .live{border-radius:22px}
+:root[data-pack=nova] .mosaic button,:root[data-pack=nova] .tile img,:root[data-pack=nova] .song img,:root[data-pack=nova] .mini img,:root[data-pack=nova] .alb-hero img{border-radius:14px}
+:root[data-pack=nova] .letter{border-radius:50%;background:linear-gradient(150deg,var(--s1),var(--s3),var(--s4))}
+:root[data-pack=nova] .artwrap{border-radius:50%;padding:clamp(10px,2vw,18px);background:conic-gradient(from 20deg,#f4f2ff,#7a74b8,#fff,#5c568f,#e9e6ff,#7a74b8,#f4f2ff);box-shadow:0 0 0 3px #0c0a24,0 0 70px rgba(255,79,154,.38)}
+:root[data-pack=nova] .np-art{border-radius:50%}
+:root[data-pack=nova] .ring{border-radius:50%;border-color:var(--cy)}
+:root[data-pack=nova] .ctl .big{border:0;color:#fff;background:linear-gradient(150deg,var(--s2),var(--s3),var(--s4));box-shadow:0 0 24px rgba(255,79,154,.5)}
+:root[data-pack=nova] .pad{border:1px solid var(--edge);background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(65,242,255,.18),rgba(138,77,255,.06) 60%)}
+:root[data-pack=nova] .mini{border-top:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-pack=nova] .updbar{background:linear-gradient(90deg,var(--s2),var(--s3),var(--s4))}
+:root[data-pack=nova] .deco,:root[data-pack=nova] .artdeco{display:block}
+:root[data-pack=nova] .hub,:root[data-pack=nova] .np,:root[data-pack=nova] .upnext{position:relative;z-index:1}
+:root[data-pack=nova] .deco .spark,:root[data-pack=nova] .artdeco .spark{fill:var(--s1)}
+:root[data-pack=nova] .deco .floor{background-image:linear-gradient(var(--s3) 1px,transparent 1px),linear-gradient(90deg,var(--cy) 1px,transparent 1px);opacity:.45}
+.sun{position:absolute;width:clamp(200px,28vw,380px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffd36e,#ff8a4c 40%,#ff4f9a 68%,#8a4dff);-webkit-mask-image:linear-gradient(#000 52%,transparent 52% 56%,#000 56% 63%,transparent 63% 67%,#000 67% 74%,transparent 74% 79%,#000 79% 86%,transparent 86% 92%,#000 92%);mask-image:linear-gradient(#000 52%,transparent 52% 56%,#000 56% 63%,transparent 63% 67%,#000 67% 74%,transparent 74% 79%,#000 79% 86%,transparent 86% 92%,#000 92%)}
+.sat{position:absolute;animation:bob 7s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -14px}}
+.orbit{position:absolute;inset:-9%;border:1.5px dashed rgba(65,242,255,.55);border-radius:50%;animation:spin 26s linear infinite}
+.orbit i{position:absolute;top:calc(50% - 9px);left:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#41f2ff 45%,#1b5f8f)}
+@media(prefers-reduced-motion:reduce){:root[data-pack=nova] body::before,.sat,.orbit{animation:none}}
+/* ---------- music facts ---------- */
+.fact{position:fixed;left:max(4vw,16px);bottom:calc(84px + var(--sb));z-index:34;max-width:min(430px,calc(100vw - 32px));display:flex;gap:12px;align-items:flex-start;padding:12px 10px 12px 14px;background:var(--card2);border:1px solid var(--edge);border-left:4px solid var(--ac);color:var(--ink);text-align:left;opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s;cursor:pointer}
+.fact.on{opacity:1;transform:none}.fact[hidden]{display:none}
+.fact svg{flex:none;width:28px;height:28px;color:var(--ac);margin-top:2px}
+.fact .fn{font-size:12px;color:var(--mute);letter-spacing:.04em}
+.fact .ft{font-size:15px;line-height:1.4;margin-top:2px}
+.fact .fx{margin-left:4px;width:32px;height:32px;flex:none;font-size:20px;color:var(--mute)}
+body.np-on .fact{bottom:calc(16px + var(--sb))}
+:root[data-pack=nova] .fact{border-radius:18px;border:1px solid var(--edge);box-shadow:0 0 30px rgba(138,77,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root[data-pack=nova] .fact .fn{color:var(--cy)}
+:root[data-pack^=meta] .fact{border:1.5px solid var(--edge);border-left:4px solid var(--m1)}
 @media(max-width:760px){
  .np{grid-template-columns:minmax(0,1fr)}
  .artwrap{width:min(100%,360px)}
@@ -329,14 +380,14 @@ body.np-on .mini{display:none}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--ac)"/><path d="M50 14C50 14 25 43 25 61a25 25 0 0 0 50 0C75 43 50 14 50 14Z" fill="#fff"/><path d="M20 60q7.5-9 15 0t15 0t15 0t15 0" fill="none" stroke="var(--ac)" stroke-width="5.5" stroke-linecap="round"/><path d="M33 75q4.25-5 8.5 0t8.5 0t8.5 0" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-linecap="round" opacity=".7"/></svg>thuy ca<span id="srcLabel"></span></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d1748"/><g transform="rotate(-18 50 56)"><ellipse cx="50" cy="56" rx="43" ry="12" fill="none" stroke="#ff8a4c" stroke-width="5"/></g><path d="M50 13C50 13 26 42 26 60a24 24 0 0 0 48 0C74 42 50 13 50 13Z" fill="#fff"/><path d="M36 78q3.5-4.5 7 0t7 0t7 0t7 0" fill="none" stroke="#1d1748" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-18 50 56)"><path d="M7 56a43 12 0 0 0 86 0" fill="none" stroke="#ff8a4c" stroke-width="5" stroke-linecap="round"/></g><path d="M80 10c1 5 3 7 8 8c-5 1-7 3-8 8c-1-5-3-7-8-8c5-1 7-3 8-8z" fill="#ffd36e"/></svg>thuy nova<span id="srcLabel"></span></div>
   <nav class="pivots" id="pivots" aria-label="Sections"></nav>
 </header>
 
 <main id="panes">
   <section class="pane" id="pane-home">
     <div class="deco" id="decoHub"></div>
-    <div class="hub-word" id="hubWord">thuy ca</div>
+    <div class="hub-word" id="hubWord">thuy nova</div>
     <div class="hub" id="hub">
       <div><h3>play</h3><div id="hPlay"></div></div>
       <div><h3>recent</h3><div id="hRecent"></div></div>
@@ -482,7 +533,7 @@ body.np-on .mini{display:none}
         <label class="switch"><input type="checkbox" id="demoOn" checked> Show the built-in demo songs</label>
         <p class="note">The demo songs are composed live by the app, so there is something to play before you connect anything.</p>
         <h3>Sync</h3>
-        <p class="note">Sign in with the same Google account on each device and your loves, liner notes, pins, history and play counts stay the same everywhere. They're kept in a hidden Thuy Ca folder in your Google Drive that only this app can see. Plex loves and plays also sync through Plex.</p>
+        <p class="note">Sign in with the same Google account on each device and your loves, liner notes, pins, history and play counts stay the same everywhere. They're kept in a hidden Thuy Nova folder in your Google Drive that only this app can see. Plex loves and plays also sync through Plex.</p>
         <div class="row"><button class="btn hot slim" id="gIn">Sign in with Google</button><button class="btn slim" id="syncNow">Sync now</button><button class="btn slim" id="syncOff">Sign out</button></div>
         <button class="back small" id="syncOn" style="min-height:36px">Use a GitHub token instead</button>
         <div class="status" id="syncMsg">Sync is off.</div>
@@ -491,11 +542,12 @@ body.np-on .mini{display:none}
         <div class="row" style="margin-top:10px"><button class="btn slim" id="updCheck">Check for updates</button></div>
         <label class="switch"><input type="checkbox" id="updAuto"> Check automatically</label>
         <h3>Playback</h3>
+        <label class="switch"><input type="checkbox" id="factsOn"> Music facts as you move around</label>
         <label class="switch"><input type="checkbox" id="keepGo"> Keep playing when the queue ends (rest of the artist, then Smart DJ)</label>
         <h3>Theme pack</h3>
         <div class="packs" id="packs"></div>
         <h3>Accent colour</h3>
-        <p class="note">Water is the Thuy Ca blue. The rainbow swatch takes the colour from each album cover.</p>
+        <p class="note">Water is the Thuy Nova blue. The rainbow swatch takes the colour from each album cover.</p>
         <div class="swatches" id="swatches"></div>
         <h3>Backup</h3>
         
@@ -516,6 +568,7 @@ body.np-on .mini{display:none}
 <div class="reveal" id="revealBox"><div class="ph"></div><div class="ph"></div><div class="cap" id="revCap"></div><button class="x" id="revX" aria-label="Close">×</button></div>
 <div class="modal" id="modal"><div class="box"><h3 id="mTitle" style="margin-top:0"></h3><p class="small muted" id="mHint"></p><textarea id="mText"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="mCancel">Cancel</button><button class="btn hot" id="mSave">Save</button></div></div></div>
 <div class="updbar" id="updBar" hidden><span id="updText"></span><button class="btn slim hot" id="updGo">Update</button><button class="updx" id="updX" aria-label="Later">×</button></div>
+<button class="fact" id="fact" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg><span><span class="fn" id="factN"></span><span class="ft" id="factT" style="display:block"></span></span><span class="fx" id="factX" role="button" aria-label="Hide fact">×</span></button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -610,28 +663,41 @@ $('#fileIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 $('#dirIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 
 /* ---------- plex ---------- */
-const ph=tok=>{const h={'Accept':'application/json','X-Plex-Product':'Thuy Ca','X-Plex-Client-Identifier':cid,'X-Plex-Version':'1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Thuy Ca'};if(tok)h['X-Plex-Token']=tok;return h};
+const ph=tok=>{const h={'Accept':'application/json','X-Plex-Product':'Thuy Nova','X-Plex-Client-Identifier':cid,'X-Plex-Version':'1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Thuy Nova'};if(tok)h['X-Plex-Token']=tok;return h};
 async function pj(url,opt={},ms=9000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{...opt,signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
 const pmsg=(h)=>{$('#plexMsg').innerHTML=h};
 const blocked=e=>pmsg(CAN_NET?`Couldn't reach Plex (${esc(e.message||e)}). Check that the server is on and this device is on the same network, or try the manual address.`:`This web preview can't reach outside servers, so Plex works in the installed Mac, Windows and Android apps. Local files and the demo work here.`);
 let pinCache=null;
 async function getPin(){if(pinCache&&Date.now()-pinCache.at<10*60e3)return pinCache;const pin=await pj('https://plex.tv/api/v2/pins?strong=true',{method:'POST',headers:ph()});return pinCache={...pin,at:Date.now()}}
-const authUrl=pin=>`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Thuy%20Ca`;
+const REDIRECT=location.origin+location.pathname;
+const authUrl=(pin,fwd)=>`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Thuy%20Nova`+(fwd?`&forwardUrl=${encodeURIComponent(fwd)}`:'');
 function plexSignIn(){
- // Chrome only opens a new window straight from a tap, so use a code fetched ahead of time when there is one.
+ if(IS_PWA){// a full-page trip to Plex and back: no pop-up windows for the phone to block
+  const goPlex=pin=>{pinCache=null;save('px.pin',{id:pin.id,t:Date.now()});location.href=authUrl(pin,REDIRECT+'?plex=1')};
+  if(pinCache&&Date.now()-pinCache.at<10*60e3)return goPlex(pinCache);pmsg('Opening Plex…');getPin().then(goPlex).catch(blocked);return}
  if(pinCache&&Date.now()-pinCache.at<10*60e3){const pin=pinCache;pinCache=null;let w=null;try{w=window.open(authUrl(pin),'_blank')}catch(e){}waitPin(pin,!w);return}
  pmsg('Asking Plex for a sign-in code…');getPin().then(pin=>{pinCache=null;waitPin(pin,true)}).catch(blocked)}
 async function waitPin(pin,showButton){const url=authUrl(pin);
- pmsg((showButton?`<a class="btn hot" style="margin:4px 0 10px" href="${esc(url)}" target="_blank" rel="noopener">Open Plex sign-in</a><br>`:'')+`Approve Thuy Ca on the Plex page, then come back here. ${showButton?'':`If no Plex page opened, <a href="${esc(url)}" target="_blank" rel="noopener">open it here</a>. `}Waiting…`);
+ pmsg((showButton?`<a class="btn hot" style="margin:4px 0 10px" href="${esc(url)}" target="_blank" rel="noopener">Open Plex sign-in</a><br>`:'')+`Approve Thuy Nova on the Plex page, then come back here. Waiting…`);
  let tok=null;for(let i=0;i<150&&!tok;i++){await sleep(2000);try{const p=await pj(`https://plex.tv/api/v2/pins/${pin.id}`,{headers:ph()});tok=p.authToken}catch(e){}}
- if(!tok)return pmsg('Sign-in timed out. Try again.');
- pmsg('Signed in. Finding your servers…');let res;try{res=await pj('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1',{headers:ph(tok)})}catch(e){return blocked(e)}
+ if(!tok)return pmsg('Sign-in timed out. Try again.');afterPlexToken(tok)}
+async function finishPlexReturn(){const p=load('px.pin',null);if(!p)return;save('px.pin',null);if(/[?&]plex=1/.test(location.search))history.replaceState(null,'',REDIRECT);
+ if(Date.now()-p.t>20*60e3)return;go('sources');pmsg('Finishing Plex sign-in…');let tok=null;
+ for(let i=0;i<12&&!tok;i++){try{const r=await pj(`https://plex.tv/api/v2/pins/${p.id}`,{headers:ph()});tok=r.authToken}catch(e){}if(!tok)await sleep(1500)}
+ if(!tok)return pmsg('Plex sign-in was not approved. Tap Sign in with Plex to try again.');afterPlexToken(tok)}
+async function afterPlexToken(tok){save('pv.plexAcct',tok);pmsg('Signed in to Plex. Finding your servers…');let res;
+ try{res=await pj('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1',{headers:ph(tok)})}catch(e){return blocked(e)}
  const servers=(res||[]).filter(r=>(r.provides||'').includes('server'));if(!servers.length)return pmsg('No Plex Media Servers on this account.');
+ if(servers.length===1)return connectServer(servers[0],tok);
  pmsg('Choose a server:');$('#plexServers').innerHTML='<div class="row" style="margin-top:10px">'+servers.map((s,i)=>`<button class="btn slim" data-srv="${i}">${esc(s.name)}</button>`).join('')+'</div>';
- $$('[data-srv]').forEach(b=>b.onclick=async()=>{const s=servers[+b.dataset.srv];const token=s.accessToken||tok;
-  const cons=[...(s.connections||[])].filter(c=>location.protocol!=='https:'||/^https:/.test(c.uri)).sort((a,b)=>(a.relay-b.relay)||(b.local-a.local));pmsg(`Connecting to ${esc(s.name)}…`);
-  for(const c of cons){try{await pj(c.uri+'/identity',{headers:ph(token)},4000);S.plex={uri:c.uri,token,name:s.name};save('pv.plex',S.plex);$('#plexServers').innerHTML='';return loadPlex()}catch(e){}}
-  pmsg(`Couldn't reach ${esc(s.name)} from this device.`)})}
+ $$('[data-srv]').forEach(b=>b.onclick=()=>connectServer(servers[+b.dataset.srv],tok))}
+async function connectServer(s,tok,quiet){const token=s.accessToken||tok;
+ const cons=[...(s.connections||[])].filter(c=>location.protocol!=='https:'||/^https:/.test(c.uri)).sort((a,b)=>(a.relay-b.relay)||(b.local-a.local));if(!quiet)pmsg(`Connecting to ${esc(s.name)}…`);
+ for(const c of cons){try{await pj(c.uri+'/identity',{headers:ph(token)},4000);S.plex={uri:c.uri,token,name:s.name,id:s.clientIdentifier};save('pv.plex',S.plex);$('#plexServers').innerHTML='';loadPlex();return true}catch(e){}}
+ if(!quiet)pmsg(`Couldn't reach ${esc(s.name)} from here. Is the server on? Away from home, Plex Remote Access must be turned on.`);return false}
+let plexRetry=false;
+async function reconnectPlex(){const acct=load('pv.plexAcct',null);if(!acct||!S.plex?.id||plexRetry)return false;plexRetry=true;
+ try{const res=await pj('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1',{headers:ph(acct)});const s=(res||[]).find(r=>r.clientIdentifier===S.plex.id);return s?await connectServer(s,acct,true):false}catch(e){return false}finally{setTimeout(()=>{plexRetry=false},60000)}}
 async function loadPlex(){const X=S.plex;if(!X)return;pmsg(`Loading music from ${esc(X.name)}…`);
  try{const sec=await pj(`${X.uri}/library/sections`,{headers:ph(X.token)});const dirs=(sec.MediaContainer.Directory||[]).filter(d=>d.type==='artist');const all=[];const tk=encodeURIComponent(X.token);
   for(const d of dirs){const j=await pj(`${X.uri}/library/sections/${d.key}/all?type=10`,{headers:ph(X.token)},60000);
@@ -639,11 +705,11 @@ async function loadPlex(){const X=S.plex;if(!X)return;pmsg(`Loading music from $
     all.push({id:'plex:'+m.ratingKey,kind:'plex',rk:m.ratingKey,title:m.title||'Untitled',artist:m.originalTitle||m.grandparentTitle||'Unknown artist',aa:m.grandparentTitle||m.originalTitle||'Unknown artist',album:m.parentTitle||'',no:m.index||0,disc:m.parentIndex||1,year:m.parentYear||m.year||0,dur:(m.duration||part.duration||0)/1000,
      src:`${X.uri}${part.key}?X-Plex-Token=${tk}`,added:(m.addedAt||0)*1000,ur:m.userRating||0,rt:(m.lastRatedAt||0)*1000,art:th?`${X.uri}/photo/:/transcode?width=400&height=400&minSize=1&upscale=1&url=${encodeURIComponent(th)}&X-Plex-Token=${tk}`:null})}}
   for(const t of all){if(t.ur>=8&&!S.loved[t.id]&&(S.meta.loved[t.id]||0)<t.rt){S.loved[t.id]=1;S.meta.loved[t.id]=t.rt}}save('pv.loved',S.loved);save('pv.meta',S.meta);
-  S.plexT=all;pmsg(`Connected to ${esc(X.name)}: ${all.length} songs.`);rebuild()}catch(e){blocked(e)}}
+  S.plexT=all;pmsg(`Connected to ${esc(X.name)}: ${all.length} songs.`);rebuild()}catch(e){if(await reconnectPlex())return;blocked(e)}}
 function plexRate(t,on){if(t.kind!=='plex'||!S.plex)return;fetch(`${S.plex.uri}/:/rate?key=${encodeURIComponent(t.rk)}&identifier=com.plexapp.plugins.library&rating=${on?10:-1}`,{method:'PUT',headers:ph(S.plex.token)}).catch(()=>{})}
 function scrobble(t){if(t.kind!=='plex'||!S.plex)return;fetch(`${S.plex.uri}/:/scrobble?identifier=com.plexapp.plugins.library&key=${encodeURIComponent(t.rk)}`,{headers:ph(S.plex.token)}).catch(()=>{})}
 $('#plexIn').onclick=plexSignIn;$('#plexRefresh').onclick=()=>S.plex?loadPlex():toast('Connect a server first');
-$('#plexOut').onclick=()=>{S.plex=null;save('pv.plex',null);S.plexT=[];rebuild();pmsg('Disconnected.')};
+$('#plexOut').onclick=()=>{S.plex=null;save('pv.plex',null);save('pv.plexAcct',null);S.plexT=[];rebuild();pmsg('Disconnected.')};
 $('#pxGo').onclick=()=>{const u=$('#pxUrl').value.trim().replace(/\/+$/,''),t=$('#pxTok').value.trim();if(!/^https?:\/\//.test(u)||!t)return toast('Enter the server address and token');if(location.protocol==='https:'&&/^http:/.test(u))toast('The web app can only reach https addresses. Use Sign in with Plex instead.');S.plex={uri:u,token:t,name:u.replace(/^https?:\/\//,'')};save('pv.plex',S.plex);loadPlex()};
 
 /* ---------- library ---------- */
@@ -897,8 +963,9 @@ function renderRewind(){const M=MS(),st=Object.entries(M).filter(([,v])=>v.p>0),
 
 /* ---------- backup ---------- */
 $('#bkCopy').onclick=()=>copy(JSON.stringify(payload()),'Backup copied');
-$('#bkPaste').onclick=()=>openModal('Restore a backup','Paste a backup copied from Thuy Ca on another device. It merges with what is here.','',v=>{try{mergeRemote(JSON.parse(v));toast('Backup restored')}catch(e){toast("That doesn't look like a backup")}});
-const PACKS=[['meta','Meta Modern','cream poster, marbled planets','#ef6b5b','#ebe8dc','#1d1b19','"Space Mono",monospace',['#ef6b5b','#4b2a7b','#f59e1b']],
+$('#bkPaste').onclick=()=>openModal('Restore a backup','Paste a backup copied from Thuy Nova on another device. It merges with what is here.','',v=>{try{mergeRemote(JSON.parse(v));toast('Backup restored')}catch(e){toast("That doesn't look like a backup")}});
+const PACKS=[['nova','Retro Future','space-age sunset, chrome & stars','#ff4f9a','#0c0a24','#fff3e6','Audiowide,sans-serif',['#ffd36e','#ff4f9a','#8a4dff']],
+ ['meta','Meta Modern','cream poster, marbled planets','#ef6b5b','#ebe8dc','#1d1b19','"Space Mono",monospace',['#ef6b5b','#4b2a7b','#f59e1b']],
  ['metanight','Meta Night','dark print, orange linework','#ff5a1f','#221e1b','#efe5d8','"Space Mono",monospace',['#ff5a1f','#221e1b','#efe5d8']],
  ['metro','Metro','flat tiles, water blue','#1ba1e2','#000','#fff','"Segoe UI",sans-serif',['#1ba1e2','var(--tile)','#fff']],
  ['minimal','Minimal','paper white, quiet type','#141414','#f3f2ee','#141414','Fraunces,serif',['#141414','#c9c8c1','#e6e5df']],
@@ -911,13 +978,19 @@ let pid=0;
 function planet(c1,c2,seed,size,css){const i='pl'+(pid++);return `<svg class="planet" style="${css}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="f${i}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="turbulence" baseFrequency="0.014" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="78" xChannelSelector="R" yChannelSelector="G"/></filter><pattern id="p${i}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(${seed*47%180})"><rect width="22" height="22" fill="${c1}"/><rect width="8" height="22" fill="${c2}"/></pattern><clipPath id="c${i}"><circle cx="50" cy="50" r="47"/></clipPath></defs><g clip-path="url(#c${i})"><rect x="-30" y="-30" width="160" height="160" fill="url(#p${i})" filter="url(#f${i})"/></g><circle cx="50" cy="50" r="47" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg>`}
 function globe(size,css){return `<svg class="planet" style="${css}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="var(--m1)" stroke-width="1.2"><circle cx="50" cy="50" r="46"/><ellipse cx="50" cy="50" rx="18" ry="46"/><ellipse cx="50" cy="50" rx="34" ry="46"/><path d="M4 50h92M10 28h80M10 72h80"/></svg>`}
 const spark=(size,css)=>`<svg class="spark" style="${css}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPARK}"/></svg>`;
-function paintDeco(id){const night=id==='metanight';const P=(a,b,sd,sz,css)=>night?globe(sz,css):planet(a,b,sd,sz,css);
+function saturn(size,css){const g='sg'+(pid++);return `<svg class="sat" style="${css}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36e"/><stop offset=".55" stop-color="#ff8a4c"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs><ellipse cx="60" cy="60" rx="56" ry="15" fill="none" stroke="#41f2ff" stroke-width="3" transform="rotate(-20 60 60)" opacity=".8"/><circle cx="60" cy="60" r="31" fill="url(#${g})"/><path d="M4 60a56 15 0 0 0 112 0" fill="none" stroke="#41f2ff" stroke-width="3" transform="rotate(-20 60 60)"/></svg>`}
+function paintDeco(id){if(id==='nova'){
+  $('#decoHub').innerHTML='<div class="floor"></div><div class="sun" style="right:-3%;bottom:-9%"></div>'+saturn('clamp(80px,10vw,130px)','right:26%;top:-4px')+spark(24,'right:12%;top:20px')+spark(14,'right:40%;top:44px')+spark(18,'right:6%;bottom:44%');
+  $('#decoNow').innerHTML='<div class="floor"></div><div class="sun" style="right:6%;top:4%;opacity:.35;width:clamp(140px,18vw,240px)"></div>'+spark(20,'right:30%;top:8%')+spark(12,'right:4%;top:40%');
+  $('#artDeco').innerHTML='<div class="orbit"><i></i></div>'+saturn('26%','right:-14%;top:-10%')+spark(26,'left:8%;top:14%')+spark(16,'right:20%;bottom:12%');
+  $('#hubWord').textContent='thuy nova';return}
+ const night=id==='metanight';const P=(a,b,sd,sz,css)=>night?globe(sz,css):planet(a,b,sd,sz,css);
  $('#decoHub').innerHTML=id.startsWith('meta')?P('#f59e1b','#1d1b19',3,'clamp(70px,9vw,110px)','right:1%;top:-14px')+P('#f6b8d0','#1d1b19',5,'clamp(46px,5vw,70px)','right:22%;top:20px')+P('#2a8c87','#1d1b19',8,'clamp(140px,18vw,240px)','right:-60px;bottom:-70px')
   +spark(26,'right:16%;top:12px')+spark(16,'right:33%;top:46px')+spark(20,'right:12%;bottom:30%'):'';
  $('#decoNow').innerHTML=id.startsWith('meta')?'<div class="floor"></div>'+spark(22,'right:8%;top:6%')+spark(14,'right:3%;top:30%'):'';
  $('#artDeco').innerHTML=id.startsWith('meta')?P('#f59e1b','#1d1b19',3,'28%','right:-12%;top:-6%')+P('#2a8c87','#1d1b19',8,'24%','left:-11%;bottom:14%')+P('#ef6b5b','#1d1b19',11,'14%','right:-6%;bottom:26%')
   +spark(30,'left:12%;top:18%')+spark(18,'right:22%;top:30%')+spark(22,'left:30%;bottom:10%'):'';
- $('#hubWord').textContent=id.startsWith('meta')?'//thuy ca':'thuy ca'}
+ $('#hubWord').textContent=id.startsWith('meta')?'//thuy nova':'thuy nova'}
 function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(P[0]==='metro')delete document.documentElement.dataset.pack;else document.documentElement.dataset.pack=P[0];paintDeco(P[0]);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=P[4];S.pack=P[0];paintPacks()}
 function paintPacks(){const el=$('#packs');if(!el)return;el.innerHTML=PACKS.map(([id,name,desc,ac,bg,ink,pf,sw])=>`<button class="pk${S.pack===id?' on':''}" data-pack="${id}" style="--pbg:${bg};--pink:${ink};--pf:${pf}"><b>${name}</b><small>${desc}</small><i>${sw.map(c=>`<span style="--sw:${c}"></span>`).join('')}</i></button>`).join('')}
@@ -925,8 +998,9 @@ $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b)return;con
  S.accent=P[3];save('pv.accent',S.accent);S.meta.accent=S.meta.pack=Date.now();save('pv.meta',S.meta);paintSw();setAccent(S.cur);queueSync();toast(P[1]+' theme')};
 // the Meta Modern look is the new default; switch everyone to it once
 if(!load('pv.look2',false)){save('pv.look2',true);save('pv.pack','meta');S.accent='#ef6b5b';save('pv.accent',S.accent)}
-S.pack=load('pv.pack','meta');applyPack(S.pack);
-const SW=[['#ef6b5b','coral'],['#1ba1e2','water'],['auto','from album art'],['#d80073','magenta'],['#e51400','crimson'],['#fa6800','orange'],['#a4c400','lime'],['#60a917','green'],['#00aba9','teal'],['#0050ef','cobalt'],['#6a00ff','indigo'],['#aa00ff','violet']];
+if(!load('pv.look3',false)){save('pv.look3',true);save('pv.pack','nova');S.accent='#ff4f9a';save('pv.accent',S.accent)}
+S.pack=load('pv.pack','nova');applyPack(S.pack);
+const SW=[['#ff4f9a','nova pink'],['#ef6b5b','coral'],['#1ba1e2','water'],['auto','from album art'],['#d80073','magenta'],['#e51400','crimson'],['#fa6800','orange'],['#a4c400','lime'],['#60a917','green'],['#00aba9','teal'],['#0050ef','cobalt'],['#6a00ff','indigo'],['#aa00ff','violet']];
 function paintSw(){$('#swatches').innerHTML=SW.map(([c,n])=>`<button class="${c==='auto'?'auto':''}${S.accent===c?' on':''}" style="--c:${c}" data-c="${c}" aria-label="${n}" title="${n}">${c==='auto'?'auto':''}</button>`).join('')}
 $('#swatches').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.accent=b.dataset.c;save('pv.accent',S.accent);S.meta.accent=Date.now();save('pv.meta',S.meta);queueSync();paintSw();setAccent(S.cur)};paintSw();
 $('#demoOn').checked=S.demoOn;$('#demoOn').onchange=e=>{S.demoOn=e.target.checked;save('pv.demo',S.demoOn);rebuild()};
@@ -963,7 +1037,7 @@ $('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`)
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id==='home')renderHub();if(id==='collection')renderColl();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(factsReady)setTimeout(()=>showFact(),700);if(id==='home')renderHub();if(id==='collection')renderColl();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
@@ -991,45 +1065,45 @@ function mergeRemote(r){if(!r||typeof r!=='object')return;const rm=r.meta||{love
  mCache=null;['loved','notes','pins','hist','meta'].forEach(k=>save('pv.'+k,S[k]));saveStats();rebuild();paintCtl();paintStory()}
 const gh=(path,opt={})=>pj('https://api.github.com'+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+S.sync.token,...(opt.body?{'Content-Type':'application/json'}:{})}},20000);
 async function findGist(){for(let pg=1;pg<=5;pg++){const L=await gh(`/gists?per_page=100&page=${pg}`);const g=L.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(L.length<100)break}
- const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Thuy Ca sync (managed by the app)',public:false,files:{[GF]:{content:JSON.stringify(payload())}}})});return g.id}
+ const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Thuy Nova sync (managed by the app)',public:false,files:{[GF]:{content:JSON.stringify(payload())}}})});return g.id}
 async function ghRead(){if(!S.sync.gist){S.sync.gist=await findGist();save('pv.sync',S.sync)}const g=await gh('/gists/'+S.sync.gist),f=g.files[GF];let txt=f?.content||'{}';if(f?.truncated)txt=await (await fetch(f.raw_url)).text();return txt}
 async function ghWrite(out){await gh('/gists/'+S.sync.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:out}}})})}
 
-/* Google: a private file in the app's hidden Drive folder */
-const GOOGLE_CLIENT='1038809909298-93k86bgq0ign43uj22qpuq9q9o0uejdu.apps.googleusercontent.com';
-const GSCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
-let gTok=null,gExp=0,needTap=false;
-function loadGIS(){if(window.google?.accounts?.oauth2)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Google sign-in could not load'));document.head.appendChild(s)})}
-function gToken(prompt){return loadGIS().then(()=>new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT,scope:GSCOPE,login_hint:S.sync?.email||undefined,
- callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));gTok=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-120)*1000;res(gTok)},error_callback:e=>rej(new Error(e?.type==='popup_closed'?'the Google window was closed':e?.type||'cancelled'))});c.requestAccessToken({prompt})}))}
-const gauth=()=>({Authorization:'Bearer '+gTok});
-async function gjson(url,opt={}){const r=await fetch(url,{...opt,headers:{...gauth(),...(opt.headers||{})}});if(!r.ok)throw new Error('HTTP '+r.status);return r.status===204?null:r.json()}
-async function gRead(){if(!S.sync.fileId){const L=await gjson(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q=${encodeURIComponent(`name='${GF}'`)}`);S.sync.fileId=L.files?.[0]?.id||null;save('pv.sync',S.sync)}
- if(!S.sync.fileId)return '{}';const r=await fetch(`https://www.googleapis.com/drive/v3/files/${S.sync.fileId}?alt=media`,{headers:gauth()});if(r.status===404){S.sync.fileId=null;return '{}'}if(!r.ok)throw new Error('HTTP '+r.status);return (await r.text())||'{}'}
-async function gWrite(out){if(S.sync.fileId){const r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${S.sync.fileId}?uploadType=media`,{method:'PATCH',headers:{...gauth(),'Content-Type':'application/json'},body:out});if(!r.ok)throw new Error('HTTP '+r.status);return}
- const B='thuyca'+Date.now(),body=`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GF,parents:['appDataFolder']})}\r\n--${B}\r\nContent-Type: application/json\r\n\r\n${out}\r\n--${B}--`;
- const j=await gjson('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${B}`},body});S.sync.fileId=j.id;save('pv.sync',S.sync)}
+/* Google sign-in through Firebase: stays signed in on each device; data lives in a private Firestore document */
+const FB_CFG={apiKey:'AIzaSyCj7qphvdDLLtDl-FuaxtFS8piZfpbeGqA',authDomain:'thuy-ca.firebaseapp.com',projectId:'thuy-ca',appId:'1:1038809909298:web:b9088289b3a50f9262942b',messagingSenderId:'1038809909298'};
+const FBV='13.1.0';let FB=null,fbUser=null,fbLoading=null,fbUnsub=null,lastPushed='';
+function fbLoad(){if(FB)return Promise.resolve(FB);if(fbLoading)return fbLoading;const u=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
+ return fbLoading=Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]).then(([a,au,fs])=>{const app=a.initializeApp(FB_CFG),auth=au.getAuth(app),db=fs.getFirestore(app);FB={au,fs,auth,db};
+  au.onAuthStateChanged(auth,user=>{fbUser=user;if(user){S.sync={type:'google',email:user.email||'',uid:user.uid};save('pv.sync',S.sync);watchRemote();syncNow()}else{if(fbUnsub){fbUnsub();fbUnsub=null}if(isG())smsg('Signed out of Google. Tap Sign in with Google to sync again.')}});
+  au.getRedirectResult(auth).catch(e=>smsg(`Google sign-in didn't finish (${e.code||e.message}).`));return FB}).catch(e=>{fbLoading=null;throw e})}
+function watchRemote(){if(!FB||!fbUser||fbUnsub)return;const d=FB.fs.doc(FB.db,'users',fbUser.uid);
+ fbUnsub=FB.fs.onSnapshot(d,snap=>{if(snap.metadata.hasPendingWrites||!snap.exists())return;const txt=snap.data().json||'';if(!txt||txt===lastPushed)return;
+  try{mergeRemote(JSON.parse(txt));if(JSON.stringify(payload())!==txt)queueSync();smsg(`${S.sync.email} · up to date · ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`)}catch(e){}},()=>{})}
+async function gRead(){const snap=await FB.fs.getDoc(FB.fs.doc(FB.db,'users',fbUser.uid));return snap.exists()?(snap.data().json||'{}'):'{}'}
+async function gWrite(out){lastPushed=out;await FB.fs.setDoc(FB.fs.doc(FB.db,'users',fbUser.uid),{json:out,updated:Date.now(),email:fbUser.email||''})}
 const isG=()=>S.sync?.type==='google';
 
 async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;
- if(isG()&&(!gTok||Date.now()>gExp)){needTap=true;smsg(`Signed in as ${S.sync.email}. Tap anywhere to sync.`);return}
+ if(isG()&&!fbUser){if(!IS_PWA){smsg('Google sync works in the web app. Use a GitHub token on this device.');return}try{await fbLoad()}catch(e){smsg("Couldn't load Google sign-in. Check your connection.");return}if(!fbUser){smsg('Tap Sign in with Google to sync.');return}}
  syncing=true;smsg('Syncing…');
  try{const txt=isG()?await gRead():await ghRead();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());if(out!==txt)await (isG()?gWrite(out):ghWrite(out));
   S.sync.last=Date.now();save('pv.sync',S.sync);const n=Object.keys(S.dstats).length;
   smsg(`${isG()?S.sync.email+' · ':''}synced ${new Date(S.sync.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${n} device${n===1?'':'s'}`);if(manual)toast('Synced')}
- catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}if(/401/.test(e.message)&&isG()){gTok=null;needTap=true}
-  smsg(/401/.test(e.message)?(isG()?'Google sign-in expired. Tap anywhere to reconnect.':'GitHub refused the token. Turn sync off and on with a new token.'):`Sync didn't finish (${e.message}). It will try again.`)}finally{syncing=false}}
+ catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}
+  smsg(/401/.test(e.message)&&!isG()?'GitHub refused the token. Turn sync off and on with a new token.':`Sync didn't finish (${e.code||e.message}). It will try again.`)}finally{syncing=false}}
 function queueSync(){if(!S.sync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
-document.addEventListener('pointerdown',()=>{if(!needTap||!isG()||!window.google?.accounts)return;needTap=false;gToken('').then(()=>syncNow()).catch(e=>smsg(`Couldn't reconnect to Google (${e.message}). Tap Sync now to try again.`))},true);
-$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in the Thuy Ca web app at errolemoments.github.io/thuy-ca. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
- smsg('Opening Google…');gToken('select_account').then(async()=>{const u=await gjson('https://www.googleapis.com/oauth2/v3/userinfo');S.sync={type:'google',email:u.email,fileId:null};save('pv.sync',S.sync);syncNow(true)})
-  .catch(e=>smsg(`Google sign-in didn't finish (${e.message}).`))};
-$('#syncNow').onclick=()=>{if(isG()&&(!gTok||Date.now()>gExp)){needTap=false;gToken('').then(()=>syncNow(true)).catch(e=>smsg(`Couldn't reach Google (${e.message}).`));return}syncNow(true)};
+$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in the Thuy Nova web app at errolemoments.github.io/thuy-ca. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
+ if(!FB){smsg('Getting Google sign-in ready… tap again in a moment.');fbLoad().then(()=>smsg('Ready. Tap Sign in with Google.')).catch(()=>smsg("Couldn't load Google sign-in. Check your connection."));return}
+ const pr=new FB.au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});smsg('Opening Google…');
+ FB.au.signInWithPopup(FB.auth,pr).then(r=>{smsg(`Signed in as ${r.user.email}. Syncing…`)}).catch(e=>{
+  if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return FB.au.signInWithRedirect(FB.auth,pr);
+  smsg(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'Google sign-in was closed before it finished.':`Google sign-in didn't finish (${e.code||e.message}).`)})};
+$('#syncNow').onclick=()=>syncNow(true);
 $('#syncOn').onclick=()=>openModal('Turn on sync','',S.sync?.token||'',v=>{v=v.trim();if(!/^(ghp_|github_pat_)/.test(v))return toast('That does not look like a GitHub token');S.sync={type:'github',token:v,gist:null};save('pv.sync',S.sync);syncNow(true)},
- 'Create a GitHub token that can only use gists, then paste it here. Use a token from the same GitHub account on every device. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Thuy%20Ca%20sync" target="_blank" rel="noopener">Create the token on GitHub</a>');
-$('#syncOff').onclick=()=>{if(isG()&&gTok&&window.google?.accounts)try{google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;S.sync=null;save('pv.sync',null);smsg('Signed out. Your data stays on this device.')};
-if(IS_PWA)loadGIS().catch(()=>{});
-if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}. Tap anywhere to sync.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
+ 'Create a GitHub token that can only use gists, then paste it here. Use a token from the same GitHub account on every device. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Thuy%20Nova%20sync" target="_blank" rel="noopener">Create the token on GitHub</a>');
+$('#syncOff').onclick=()=>{if(isG()&&FB)FB.au.signOut(FB.auth).catch(()=>{});if(fbUnsub){fbUnsub();fbUnsub=null}S.sync=null;save('pv.sync',null);smsg('Signed out. Your data stays on this device.')};
+if(IS_PWA)fbLoad().catch(()=>{});
+if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
 
 /* ---------- updates ---------- */
 const BR=window.thuyca||null,PLAT=BR?.platform||(window.Capacitor||/ThuyCaApp/.test(navigator.userAgent)?'android':IS_PWA?'pwa':'web');
@@ -1037,7 +1111,7 @@ const umsg=t=>{$('#updMsg').textContent=t};let updUrl=null;
 const newer=(a,b)=>{const x=a.replace(/^v/,'').split(/[.-]/).map(Number),y=b.replace(/^v/,'').split(/[.-]/).map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpd(text,btn,fn){$('#updText').textContent=text;$('#updGo').textContent=btn;$('#updGo').onclick=fn;$('#updBar').hidden=false}
 $('#updX').onclick=()=>{$('#updBar').hidden=true};
-if(BR?.onUpdate)BR.onUpdate(d=>{if(d.state==='downloading')umsg(`Downloading version ${d.version}…`);else if(d.state==='ready'){umsg(`Version ${d.version} is ready.`);showUpd(`Thuy Ca ${d.version} is ready`,'Restart',()=>BR.install())}else if(d.state==='none')umsg(`You have the latest version (${APP_VERSION}).`)});
+if(BR?.onUpdate)BR.onUpdate(d=>{if(d.state==='downloading')umsg(`Downloading version ${d.version}…`);else if(d.state==='ready'){umsg(`Version ${d.version} is ready.`);showUpd(`Thuy Nova ${d.version} is ready`,'Restart',()=>BR.install())}else if(d.state==='none')umsg(`You have the latest version (${APP_VERSION}).`)});
 async function checkUpdate(manual){if(PLAT==='pwa'){umsg(`Version ${APP_VERSION}. The web app updates itself each time it opens.`);try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();if(manual)toast('Up to date')}catch(e){}return}
  if(PLAT==='web'){umsg(`Version ${APP_VERSION}. Updates are checked in the installed apps.`);return}
  if(BR?.autoInstall){umsg('Checking for updates…');try{const v=await BR.check();umsg(v&&newer(v,APP_VERSION)?`Downloading version ${v}…`:`You have the latest version (${APP_VERSION}).`)}catch(e){umsg("Couldn't check for updates right now.")}save('pv.updAt',Date.now());return}
@@ -1045,8 +1119,8 @@ async function checkUpdate(manual){if(PLAT==='pwa'){umsg(`Version ${APP_VERSION}
   const v=(r.tag_name||'').replace(/^v/,'');if(!v||!newer(v,APP_VERSION)){umsg(`You have the latest version (${APP_VERSION}).`);if(manual)toast('Up to date');return}
   const as=r.assets||[],pick=PLAT==='android'?as.find(a=>/\.apk$/i.test(a.name)):PLAT==='darwin'?(as.find(a=>/\.dmg$/i.test(a.name)&&a.name.includes(BR?.arch==='arm64'?'arm64':'x64'))||as.find(a=>/\.dmg$/i.test(a.name))):as.find(a=>/\.exe$/i.test(a.name));
   updUrl=pick?.browser_download_url||r.html_url;umsg(`Version ${v} is available (you have ${APP_VERSION}).`);
-  showUpd(`Thuy Ca ${v} is available`,'Download',()=>{const a=document.createElement('a');a.href=updUrl;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
-   toast(PLAT==='android'?'When it finishes downloading, open it to install':'Open the download and drag Thuy Ca into Applications')})}
+  showUpd(`Thuy Nova ${v} is available`,'Download',()=>{const a=document.createElement('a');a.href=updUrl;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+   toast(PLAT==='android'?'When it finishes downloading, open it to install':'Open the download and drag Thuy Nova into Applications')})}
  catch(e){umsg("Couldn't check for updates right now.");if(manual)toast("Couldn't reach GitHub")}}
 $('#updCheck').onclick=()=>checkUpdate(true);
 $('#keepGo').checked=load('pv.keepgo',true);$('#keepGo').onchange=e=>save('pv.keepgo',e.target.checked);
@@ -1054,14 +1128,42 @@ $('#updAuto').checked=load('pv.updAuto',true);$('#updAuto').onchange=e=>save('pv
 umsg(`Version ${APP_VERSION}`);
 if(load('pv.updAuto',true)&&PLAT!=='web'&&PLAT!=='pwa'){if(Date.now()-load('pv.updAt',0)>6*3600e3)setTimeout(()=>checkUpdate(false),8000);setInterval(()=>checkUpdate(false),6*3600e3)}
 
+/* ---------- music facts as you move around ---------- */
+const FACTS=["Handel's Water Music premiered on a barge on the River Thames in 1717, played for King George I.",
+"Thomas Edison invented the phonograph in 1877. The first thing he recorded was the nursery rhyme \"Mary Had a Little Lamb.\"",
+"Sony's first Walkman went on sale in 1979.","Philips introduced the compact cassette in 1963.",
+"A CD stores sound as 44,100 samples every second, 16 bits each.","The MP3 format was developed largely at Germany's Fraunhofer Institute.",
+"A modern piano has 88 keys: 52 white and 36 black.","Concert pitch tunes the A above middle C to 440 Hz.",
+"People hear from roughly 20 Hz to 20,000 Hz, and the top end drops with age.","The theremin, invented around 1920, is played without being touched.",
+"Robert Moog introduced his modular synthesizer in 1964.","Wendy Carlos's Switched-On Bach (1968) made the Moog synthesizer famous.",
+"The Roland TR-808 drum machine arrived in 1980 and went on to shape hip-hop and electronic music.","MIDI, the language electronic instruments use to talk to each other, was introduced in 1983.",
+"The Voyager Golden Records, launched in 1977, carry music from Bach to Chuck Berry out beyond the planets.","Astronaut Chris Hadfield recorded a version of \"Space Oddity\" aboard the International Space Station in 2013.",
+"Cher's \"Believe\" (1998) was the first big hit to use Auto-Tune as an obvious vocal effect.","Hip-hop traces its birth to a 1973 back-to-school party DJ Kool Herc played in the Bronx.",
+"Miles Davis's Kind of Blue (1959) is one of the best-selling jazz albums of all time.","Michael Jackson's Thriller is widely cited as the best-selling album ever.",
+"Beethoven wrote his Ninth Symphony while almost completely deaf.","Mozart was composing short pieces by the age of five.",
+"The word \"music\" comes from the Greek mousikē, the art of the Muses.","Vinyl LPs spin at 33⅓ rpm; 7-inch singles usually spin at 45.",
+"In 2020, vinyl records out-earned CDs in the US for the first time since the 1980s.","The Fender Stratocaster first went on sale in 1954.",
+"Most dance music sits between 120 and 130 beats per minute.","Microsoft's Zune launched in 2006 and could share songs with nearby Zunes over Wi-Fi.",
+"Kraftwerk's Autobahn (1974) helped bring synthesizers into pop music.","The Beatles' \"A Day in the Life\" ends on a piano chord that rings for about 40 seconds.",
+"Spotify launched in Sweden in 2008.","Apple's first iPod (2001) promised \"1,000 songs in your pocket.\"",
+"Sound travels about 343 metres per second in air, and more than four times faster in water.","Whale songs can carry for hundreds of kilometres underwater.",
+"The first video MTV played, in 1981, was \"Video Killed the Radio Star\" by the Buggles.","Synthwave borrows its sound from 1980s film scores, video games and synth-pop."];
+let factI=load('pv.factI',Math.floor(Math.random()*FACTS.length)),lastFact=0,factT=null,factsReady=false;
+function hideFact(){const f=$('#fact');f.classList.remove('on');setTimeout(()=>{if(!f.classList.contains('on'))f.hidden=true},400)}
+function showFact(force){if(!load('pv.facts',true)||!factsReady)return;if(!force&&Date.now()-lastFact<15000)return;lastFact=Date.now();
+ const n=factI%FACTS.length;factI++;save('pv.factI',factI);$('#factN').textContent=`//transmission ${String(n+1).padStart(2,'0')} · music fact`;$('#factT').textContent=FACTS[n];
+ const f=$('#fact');f.hidden=false;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');clearTimeout(factT);factT=setTimeout(hideFact,9000)}
+$('#fact').onclick=e=>{if(e.target.closest('#factX')){clearTimeout(factT);hideFact();return}showFact(true)};
+$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);if(!e.target.checked)hideFact()};
+
 /* ---------- installable web app ---------- */
 if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd('Thuy Ca was updated','Reload',()=>location.reload())})}catch(e){}}
-let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install Thuy Ca on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd('Thuy Nova was updated','Reload',()=>location.reload())})}catch(e){}}
+let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install Thuy Nova on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
 
 /* ---------- start ---------- */
-$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
-if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
+$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');factsReady=true;setTimeout(()=>showFact(true),2500);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
+if(load('px.pin',null))finishPlexReturn();else if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
 }
 </script>
 </body>
