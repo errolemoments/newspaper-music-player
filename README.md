@@ -79,6 +79,10 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 - Visible focus outlines, 44px touch targets, reduced-motion support, and status messages announced politely
 - The front page stacks into columns on any screen size, and the masthead folds away as you scroll on phones
 
+## How-to guide
+
+[The Newspaper Music Player: How-To Guide (PDF)](docs/The-Newspaper-Music-Player-How-To-Guide.pdf), also linked from the About page in the app.
+
 ## About
 
 The app has an **About** page with what's in each edition, privacy, credits and the version.
