@@ -295,6 +295,8 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 .chscroll{flex-wrap:nowrap;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.chscroll::-webkit-scrollbar{display:none}.chscroll .chip{flex:0 0 auto}
 #pane-mixes .chip,#pane-pods .chip{min-height:44px}#pane-mixes .chip[aria-pressed=true],#pane-pods .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}.pctl input[type=search]{flex:1 1 220px;min-height:44px}.pctl select{min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--ink);padding:0 8px;font:500 14px var(--sans)}
+.otag{display:inline-block;font:700 10px/1 var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--red);margin-right:8px;vertical-align:2px}#pane-today .chip{min-height:44px}#pane-today .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pimport{border:1px solid var(--ink);padding:14px 16px;margin:8px 0 18px;background:var(--card)}.pimport ul{padding-left:1.1em;margin:8px 0 12px;line-height:1.5}.pimport p{margin:0 0 6px}
 .epmk{min-width:44px;min-height:44px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 16px/1 var(--sans);border-radius:0}.epmk.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pcount{font:500 13px var(--sans);color:var(--mute);margin:4px 0 8px}
 .chn{display:inline-block;min-width:1.7em;font:900 1.05em/1 var(--hfont);color:var(--red)}
 .npfact{border-top:3px double var(--ink);margin-top:18px;padding-top:10px;font:italic 16px/1.45 var(--hfont);color:var(--soft);max-width:70ch}
@@ -573,7 +575,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
   </section>
 
   <section class="pane" id="pane-today">
-    <h2 id="otdTitle">On this day in music</h2>
+    <h2 id="otdTitle">On this day in music and radio</h2>
     <p class="muted" id="otdSub">Fetching the archives…</p>
     <div class="otd" id="otd"></div>
     <p class="note">From Wikipedia's “On this day” feed (CC BY-SA). Tap a story to read more.</p>
@@ -720,8 +722,8 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
       <h3>In every edition</h3>
       <ul class="about-list">
         <li><b>Collection.</b> Your songs from this device and from Plex, in album order, with search that forgives typos.</li>
-        <li><b>On this day.</b> Music history for today’s date, readable right in the app.</li>
-        <li><b>Radio and podcasts.</b> Stations from around the world, and every podcast, remembering where you stopped.</li>
+        <li><b>On this day.</b> Music, radio and podcast history for today’s date, readable right in the app.</li>
+        <li><b>Radio and podcasts.</b> Stations from around the world, and every podcast: top shows by category, picks based on what you follow, and your subscriptions brought over from other apps.</li>
         <li><b>The Charts.</b> Free, legal music posted by the artists themselves, plus live concerts bands let fans share.</li>
         <li><b>Car mode.</b> Tap the car on Now Playing for giant buttons, swipe to skip, and a screen that stays on.</li>
         <li><b>Smart DJ, Fitter and Rewind.</b> Picks that follow your taste, a workout mix, and your listening year in review.</li>
@@ -1324,22 +1326,29 @@ if(load('pv.updAuto',true)&&PLAT!=='web'&&PLAT!=='pwa'){if(Date.now()-load('pv.u
 
 /* ---------- on this day in music (Wikipedia) ---------- */
 const MUSIC_RE=/\b(singer|songwriter|musicians?|rapper|composer|conductor|pianist|guitarist|drummer|bassist|violinist|cellist|saxophonist|trumpeter|vocalist|record producer|operas?|symphon(y|ies)|concertos?|orchestras?|music|musical|concerts?|Grammy|hip[- ]hop|rock and roll|(rock|pop|boy|girl|punk|metal) band|jazz|Billboard|Beatles|MTV|Woodstock|Eurovision|phonograph|record label|DJ)\b/i,MUSIC_LC=/\b(songs?|albums?|single)\b/;
-const isMusic=t=>MUSIC_RE.test(t)||MUSIC_LC.test(t);
+/* radio, podcasts and other audio broadcasting */
+const AIR_RE=/\b(radio|broadcast(s|ing|er|ers)?|podcast(s|er|ers|ing)?|BBC|NPR|disc jockey|wireless telegraph\w*|Marconi|gramophone|audiobooks?|talk show|SiriusXM|announcer|newsreader|newscaster|airwaves|shortwave|Voice of America|Radio Free Europe|War of the Worlds)\b/i,AIR_NOT=/\bradio(active|activity|isotope|logy|graph|metric|therapy)|radio (telescope|astronom|wave|carbon|source)|radiation/i;
+const isAir=t=>AIR_RE.test(t)&&!AIR_NOT.test(t);
+const isMusic=t=>MUSIC_RE.test(t)||MUSIC_LC.test(t)||isAir(t);
+const otdCat=t=>isAir(t)?'air':'music';
 let OTD=null;
-async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd3:${mm}${dd}`;
- const label=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});$('#otdTitle').textContent=`On this day in music: ${label}`;
+async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd4:${mm}${dd}`;
+ const label=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});$('#otdTitle').textContent=`On this day in music and radio: ${label}`;
  OTD=load(key,null);
  if(!OTD&&CAN_NET){try{const r=await pj(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`,{},15000);
-   const pick=arr=>{const seen=new Set();return (arr||[]).filter(e=>isMusic(e.text)).filter(e=>!seen.has(e.text)&&seen.add(e.text)).map(e=>{const pg=(e.pages||[]).find(p=>isMusic((p.description||'')+' '+(p.extract||'')))||(e.pages||[])[0]||{};return{y:e.year,t:e.text,img:pg.thumbnail?.source||'',url:pg.content_urls?.desktop?.page||pg.content_urls?.mobile?.page||'',title:pg.titles?.canonical||pg.title||''}}).sort((a,b)=>b.y-a.y)};
+   const pick=arr=>{const seen=new Set();return (arr||[]).filter(e=>isMusic(e.text)).filter(e=>!seen.has(e.text)&&seen.add(e.text)).map(e=>{const pg=(e.pages||[]).find(p=>isMusic((p.description||'')+' '+(p.extract||'')))||(e.pages||[])[0]||{};return{y:e.year,t:e.text,c:otdCat(e.text+' '+(pg.description||'')),img:pg.thumbnail?.source||'',url:pg.content_urls?.desktop?.page||pg.content_urls?.mobile?.page||'',title:pg.titles?.canonical||pg.title||''}}).sort((a,b)=>b.y-a.y)};
    OTD={ev:pick([...(r.selected||[]),...(r.events||[])]),b:pick(r.births).slice(0,14),d:pick(r.deaths).slice(0,10)};
    try{for(const k of Object.keys(localStorage))if(k.startsWith('otd'))localStorage.removeItem(k)}catch(e){}save(key,OTD)}catch(e){OTD=null}}
  renderOTD();if(S.pane==='home')renderHub()}
 let otdFlat=[],ART=null;
-function otdItem(x){const i=otdFlat.push(x)-1;return `<button class="oi" data-otd="${i}"><span class="y">${esc(x.y)}</span><span class="tx">${esc(x.t)}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</button>`}
+function otdItem(x){const i=otdFlat.push(x)-1;return `<button class="oi" data-otd="${i}"><span class="y">${esc(x.y)}</span><span class="tx">${x.c==='air'?'<span class="otag">Radio &amp; podcasts</span>':''}${esc(x.t)}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</button>`}
 function renderOTD(){const el=$('#otd');if(ART)return renderArticle();$('#otdTitle').hidden=false;$('#otdSub').hidden=false;
  if(!OTD){$('#otdSub').textContent=CAN_NET?"Couldn't reach the archives right now. Try again later.":'The archives open in the installed app.';el.innerHTML='';return}
- const n=OTD.ev.length+OTD.b.length+OTD.d.length;$('#otdSub').textContent=n?`${n} stories from music history. Tap one to read it.`:'A quiet day in the music archives.';otdFlat=[];
- el.className='otd';el.innerHTML=[['What happened',OTD.ev],['Born today',OTD.b],['Remembered today',OTD.d]].filter(x=>x[1].length).map(([h,L])=>`<section aria-label="${h}"><h3>${h}</h3>${L.map(otdItem).join('')}</section>`).join('')}
+ const f=x=>otdF==='all'||(x.c||'music')===otdF,ev=OTD.ev.filter(f),b=OTD.b.filter(f),d=OTD.d.filter(f),n=ev.length+b.length+d.length;
+ $('#otdSub').textContent=n?`${n} ${otdF==='air'?'stories from radio and podcast history':otdF==='music'?'stories from music history':'stories from music, radio and podcast history'}. Tap one to read it.`:otdF==='air'?'A quiet day for radio and podcasts. Try All.':'A quiet day in the archives.';otdFlat=[];
+ el.className='otd';el.innerHTML=`<div class="chips" role="group" aria-label="Show stories about" style="margin:0 0 10px">${[['all','All'],['music','Music'],['air','Radio & podcasts']].map(([k,l])=>`<button class="chip" data-otdf="${k}" aria-pressed="${k===otdF}">${esc(l)}</button>`).join('')}</div>`
+  +[['What happened',ev],['Born today',b],['Remembered today',d]].filter(x=>x[1].length).map(([h,L])=>`<section aria-label="${h}"><h3>${h}</h3>${L.map(otdItem).join('')}</section>`).join('')}
+let otdF=load('pv.otdF','all');document.addEventListener('click',e=>{const b=e.target.closest?.('[data-otdf]');if(b){otdF=b.dataset.otdf;save('pv.otdF',otdF);renderOTD()}});
 function openArticle(x){ART=x;if(S.pane!=='today')go('today');else renderArticle();window.scrollTo(0,0)}
 async function renderArticle(){const x=ART,el=$('#otd');$('#otdTitle').hidden=true;$('#otdSub').hidden=true;el.className='article';
  const title=x.title||decodeURIComponent((x.url||'').split('/wiki/')[1]||'');
@@ -1406,7 +1415,7 @@ const epTrack=e=>({id:'pod:'+e.trackId,kind:'podcast',title:e.trackName||'Episod
  art:e.artworkUrl600||e.artworkUrl160||e.artworkUrl100||null,dur:(e.trackTimeMillis||0)/1000,date:e.releaseDate,desc:(e.shortDescription||e.description||'').replace(/<[^>]+>/g,''),showId:e.collectionId});
 const showOf=r=>({id:r.collectionId,name:r.collectionName,author:r.artistName,art:r.artworkUrl600||r.artworkUrl100});
 const fmtDate=d=>d?new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
-function showTiles(L){return '<div class="pshows">'+L.map((sh,i)=>`<button class="pshow" data-show="${i}"><img src="${esc(sh.art||'')}" alt="" loading="lazy"><b>${esc(sh.name)}</b><small>${esc(sh.author||'')}</small></button>`).join('')+'</div>'}
+const showLists={};function showTiles(L,key='main'){showLists[key]=L;return '<div class="pshows">'+L.map((sh,i)=>`<button class="pshow" data-show="${i}" data-sl="${key}"><img src="${esc(sh.art||'')}" alt="" loading="lazy"><b>${esc(sh.name)}</b><small>${esc(sh.author||'')}</small></button>`).join('')+'</div>'}
 const epLists={};function epRows(L,key='main'){pEps=L;epLists[key]=L;return L.map((t,i)=>{const pp=S.podPos[t.id],pct=pp?.done?100:pp&&t.dur?Math.min(100,pp.p/t.dur*100):0;
  return `<div class="song ep" data-ep="${i}" data-el="${key}"><img src="${esc(t.art||'')}" alt="" loading="lazy"><div><b>${esc(t.title)}</b><small>${esc(t.aa)} · ${fmtDate(t.date)}${pp?.done?' · played':''}</small><span class="pd">${esc(t.desc.slice(0,220))}</span></div><span class="d">${t.dur?fmt(t.dur):''}</span><span><button class="epmk${pp?.done?' on':''}" data-mk="${i}" aria-pressed="${!!pp?.done}" aria-label="${pp?.done?'Mark as not played':'Mark as played'}" title="${pp?.done?'Played':'Mark as played'}">✓</button></span>${pct?`<span class="prog"><i style="width:${pct}%"></i></span>`:''}</div>`}).join('')}
 let pShows=[];
@@ -1442,18 +1451,61 @@ let podTok=0;async function renderPods(){const el=$('#pods'),q=$('#pQ').value.tr
  if(q){el.innerHTML='<p class="muted">Searching every podcast…</p>';try{const wantS=pMode!=='eps',wantE=pMode!=='shows';
    const [a,b]=await Promise.all([wantS?itunes(`search?media=podcast&entity=podcast&limit=${pMode==='shows'?50:12}&term=${encodeURIComponent(q)}`):{results:[]},wantE?itunes(`search?media=podcast&entity=podcastEpisode&limit=${pMode==='eps'?100:25}&term=${encodeURIComponent(q)}`):{results:[]}]);
    if(my!==podTok||$('#pQ').value.trim()!==q)return;pShows=(a.results||[]).map(showOf);const eps=(b.results||[]).filter(x=>x.episodeUrl).map(epTrack);
-   el.innerHTML=(pShows.length?'<h3>shows</h3>'+showTiles(pShows):'')+(eps.length?`<h3>episodes</h3>`+epRows(eps,'search'):'')+(!pShows.length&&!eps.length?'<p class="muted">Nothing matches that. Try other words, a guest’s name or a topic.</p>':'')}
+   el.innerHTML=(pShows.length?'<h3>shows</h3>'+showTiles(pShows,'search'):'')+(eps.length?`<h3>episodes</h3>`+epRows(eps,'search'):'')+(!pShows.length&&!eps.length?'<p class="muted">Nothing matches that. Try other words, a guest’s name or a topic.</p>':'')}
   catch(e){if(my!==podTok)return;el.innerHTML=`<p class="muted">Podcast search isn't reachable right now. Check your connection and try again.</p>`}return}
  pShows=S.subs.slice();
  const cont=Object.entries(S.podPos).filter(([,v])=>v.e&&!v.done&&v.p>30&&(!v.d||v.p<v.d-30)).sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(([k,v])=>fromMeta(k,v.e));
- el.innerHTML=(cont.length?'<h3>continue listening</h3><div id="pCont"></div>':'')+(pShows.length?'<h3>following</h3>'+showTiles(pShows)+'<h3>latest episodes</h3><div id="pLatest"><p class="muted">Checking for new episodes…</p></div>':cont.length?'':'<p class="muted">Search above for any show, guest or topic, then follow the ones you like. New episodes collect here.</p>');
+ el.innerHTML=(cont.length?'<h3>continue listening</h3><div id="pCont"></div>':'')+(pShows.length?'<h3>following</h3>'+showTiles(pShows,'fol')+'<h3>latest episodes</h3><div id="pLatest"><p class="muted">Checking for new episodes…</p></div>':'')
+  +'<div id="pPicked"></div><h3>discover</h3><div class="chips chscroll" id="pGen" role="group" aria-label="Podcast category"></div><div id="pDisc"><p class="muted">Loading the top shows…</p></div>'
+  +`<h3>bring your podcasts</h3><div class="pimport"><p>Coming from Podcast Addict, Pocket Casts, Overcast, Castbox or another app? Export your subscriptions as an <b>OPML</b> file there, then import it here. Every show you follow comes across.</p>
+   <ul class="small muted"><li><b>Podcast Addict:</b> Settings › Backup / Restore › OPML Export</li><li><b>Pocket Casts:</b> Profile › Settings › Import &amp; Export › Export podcasts</li><li><b>Overcast:</b> overcast.fm › Account › Export OPML</li><li><b>Apple Podcasts:</b> has no export, so search for your shows above and tap Follow.</li></ul>
+   <div class="row"><label class="btn hot" for="opmlIn" tabindex="0" role="button">Import OPML file</label><input type="file" id="opmlIn" accept=".opml,.xml,text/xml,text/x-opml,application/xml" hidden>${S.subs.length?'<button class="btn" data-opmlout>Export my shows</button>':''}</div><p class="status" id="opmlMsg" aria-live="polite"></p></div>`;
+ paintDisc();
  if(cont.length)$('#pCont').innerHTML=epRows(cont,'cont');
  if(pShows.length){try{const lists=await Promise.all(pShows.slice(0,15).map(sh=>itunes(`lookup?id=${sh.id}&media=podcast&entity=podcastEpisode&limit=5`).then(r=>(r.results||[]).filter(x=>x.wrapperType==='podcastEpisode'&&x.episodeUrl).map(epTrack)).catch(()=>[])));
-   const eps=lists.flat().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,30);const box=$('#pLatest');if(my===podTok&&box&&!$('#pQ').value.trim()&&!pView)box.innerHTML=eps.length?epRows(eps,'latest'):'<p class="muted">No recent episodes.</p>'}catch(e){}}}
+   const eps=lists.flat().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,30);pickedForYou();const box=$('#pLatest');if(my===podTok&&box&&!$('#pQ').value.trim()&&!pView)box.innerHTML=eps.length?epRows(eps,'latest'):'<p class="muted">No recent episodes.</p>'}catch(e){}}}
+/* discover: Apple's top shows, overall and by category */
+const PGEN=[['','Top shows'],['1489','News'],['1488','True crime'],['1303','Comedy'],['1324','Society & culture'],['1321','Business'],['1545','Sports'],['1487','History'],['1512','Health & fitness'],['1318','Technology'],['1533','Science'],['1309','TV & film'],['1310','Music'],['1304','Education'],['1305','Kids & family'],['1314','Religion'],['1483','Fiction'],['1502','Leisure']];
+let pGen=load('pv.pGen',''),discCache={};
+const chartShow=e=>({id:+(e.id?.attributes?.['im:id']||0),name:e['im:name']?.label||'',author:e['im:artist']?.label||'',art:(e['im:image']||[]).slice(-1)[0]?.label?.replace(/\d+x\d+bb/,'400x400bb')||'',genre:e.category?.attributes?.label||''});
+async function topShows(g,n=30){const k=g+'|'+n;if(discCache[k])return discCache[k];const r=await pj(`https://itunes.apple.com/us/rss/toppodcasts/limit=${n}${g?'/genre='+g:''}/json`,{},12000);
+ const L=[].concat(r.feed?.entry||[]).map(chartShow).filter(x=>x.id);discCache[k]=L;return L}
+async function paintDisc(){const chips=$('#pGen'),box=$('#pDisc');if(!chips||!box)return;chips.innerHTML=PGEN.map(([g,n])=>`<button class="chip" data-pgen="${g}" aria-pressed="${g===pGen}">${esc(n)}</button>`).join('');
+ const g=pGen;try{const L=await topShows(g);if(g!==pGen||!$('#pDisc'))return;$('#pDisc').innerHTML=L.length?showTiles(L,'disc'):'<p class="muted">Nothing here right now.</p>'}catch(e){if($('#pDisc'))$('#pDisc').innerHTML='<p class="muted">The top shows couldn\'t load just now.</p>'}}
+/* picked for you: top shows in the categories you follow most, minus what you already follow */
+async function pickedForYou(){const box=$('#pPicked');if(!box||!S.subs.length)return;try{const look=await itunes(`lookup?id=${S.subs.slice(0,20).map(x=>x.id).join(',')}&entity=podcast`);
+ const cnt={};for(const r of look.results||[])for(const gid of (r.genreIds||[]).filter(x=>x!=='26'))cnt[gid]=(cnt[gid]||0)+1;
+ const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);if(!top.length)return;const have=new Set(S.subs.map(x=>x.id));
+ const lists=await Promise.all(top.map(g=>topShows(g,25).catch(()=>[])));const seen=new Set(),out=[];
+ for(let i=0;i<25&&out.length<12;i++)for(const L of lists){const x=L[i];if(x&&!have.has(x.id)&&!seen.has(x.id)){seen.add(x.id);out.push(x)}}
+ if(out.length&&$('#pPicked'))$('#pPicked').innerHTML='<h3>picked for you</h3><p class="note">Popular shows like the ones you follow.</p>'+showTiles(out,'picked')}catch(e){}}
+/* import and export subscriptions as OPML (works with Podcast Addict, Pocket Casts, Overcast, Castbox and most apps) */
+const feedKey=u=>String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'').replace(/\?.*$/,'');
+const normT=t=>String(t||'').toLowerCase().replace(/&amp;/g,'&').replace(/[^a-z0-9]+/g,' ').trim();
+async function findShow(title,feed){const r=await itunes(`search?media=podcast&entity=podcast&limit=15&term=${encodeURIComponent(title)}`);const L=r.results||[];
+ return L.find(x=>feedKey(x.feedUrl)===feedKey(feed))||L.find(x=>normT(x.collectionName)===normT(title))||null}
+async function importOPML(file){const msg=t=>{if($('#opmlMsg'))$('#opmlMsg').textContent=t};
+ let doc;try{doc=new DOMParser().parseFromString(await file.text(),'text/xml')}catch(e){return msg("That file couldn't be read.")}
+ const outs=[...doc.querySelectorAll('outline[xmlUrl],outline[xmlurl]')].map(o=>({title:o.getAttribute('title')||o.getAttribute('text')||'',feed:o.getAttribute('xmlUrl')||o.getAttribute('xmlurl')})).filter(o=>o.feed);
+ if(!outs.length)return msg("No podcasts were found in that file. Make sure it's an OPML export.");
+ const have=new Set(S.subs.map(x=>x.id));let added=0,already=0;const missed=[];let i=0,done=0;
+ const work=async()=>{while(i<outs.length){const o=outs[i++];try{const r=await findShow(o.title,o.feed);if(!r)missed.push(o.title||o.feed);else if(have.has(r.collectionId))already++;else{have.add(r.collectionId);S.subs.push(showOf(r));added++}}catch(e){missed.push(o.title||o.feed)}msg(`Bringing your shows across… ${++done} of ${outs.length}`)}};
+ await Promise.all([work(),work(),work(),work()]);save('pv.subs',S.subs);S.meta.subs=Date.now();save('pv.meta',S.meta);queueSync();
+ msg(`Done. Added ${added} show${added===1?'':'s'}${already?`, ${already} already followed`:''}.${missed.length?` Couldn't find ${missed.length}: ${missed.slice(0,6).join(', ')}${missed.length>6?'…':''}. Search for those above.`:''}`);
+ toast(`Imported ${added} show${added===1?'':'s'}`);const keep=$('#opmlMsg').textContent;await renderPods();if($('#opmlMsg'))$('#opmlMsg').textContent=keep}
+async function exportOPML(){toast('Preparing your list…');let look={results:[]};try{look=await itunes(`lookup?id=${S.subs.map(x=>x.id).join(',')}&entity=podcast`)}catch(e){}
+ const x=t=>String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+ const body=(look.results||[]).filter(r=>r.feedUrl).map(r=>`    <outline type="rss" text="${x(r.collectionName)}" title="${x(r.collectionName)}" xmlUrl="${x(r.feedUrl)}"/>`).join('\n');
+ const opml=`<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>The Newspaper podcasts</title></head>\n  <body>\n${body}\n  </body>\n</opml>\n`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([opml],{type:'text/x-opml'}));a.download='the-newspaper-podcasts.opml';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('label[for=opmlIn]')){e.preventDefault();$('#opmlIn').click()}});
+document.addEventListener('change',e=>{if(e.target.id==='opmlIn'&&e.target.files?.[0]){importOPML(e.target.files[0]);e.target.value=''}});
 $('#pQ').oninput=()=>{pView=null;clearTimeout(pqT);pqT=setTimeout(renderPods,450)};
 $('#pMode').onclick=e=>{const b=e.target.closest('[data-pmode]');if(!b)return;pMode=b.dataset.pmode;save('pv.pMode',pMode);renderPods()};
 $('#pods').onclick=e=>{if(e.target.closest('[data-pback]')){pView=null;renderPods();return}
- const sh=e.target.closest('[data-show]');if(sh){pView=pShows[+sh.dataset.show];window.scrollTo(0,0);renderPods();return}
+ const pg=e.target.closest('[data-pgen]');if(pg){pGen=pg.dataset.pgen;save('pv.pGen',pGen);paintDisc();return}
+ if(e.target.closest('[data-opmlout]')){exportOPML();return}
+ const sh=e.target.closest('[data-show]');if(sh){pView=(showLists[sh.dataset.sl]||pShows)[+sh.dataset.show];window.scrollTo(0,0);renderPods();return}
  if(e.target.closest('[data-pfol]')){const i=S.subs.findIndex(x=>x.id===pView.id);if(i>=0)S.subs.splice(i,1);else S.subs.unshift({id:pView.id,name:pView.name,author:pView.author,art:pView.art});save('pv.subs',S.subs);S.meta.subs=Date.now();save('pv.meta',S.meta);queueSync();e.target.closest('[data-pfol]').textContent=i>=0?'Follow':'Following';toast(i>=0?'Unfollowed':'Following '+pView.name);return}
  if(e.target.closest('[data-psort]')){pSort=pSort==='old'?'new':'old';save('pv.pSort',pSort);e.target.closest('[data-psort]').textContent=pSort==='old'?'Oldest first':'Newest first';paintShowEps();return}
  const up=e.target.closest('[data-punp]');if(up){pUnplayed=!pUnplayed;up.setAttribute('aria-pressed',pUnplayed);paintShowEps();return}
@@ -1570,7 +1622,7 @@ const TOUR=[[null,'Welcome','Welcome to The Newspaper','Your music, laid out lik
  ['#pivots','Getting around','The section bar','Tap a section name to move around. On a phone, swipe along this bar to see the rest.'],
  ['[data-p=collection]','Your music','Collection','Your songs by artist and album. Search forgives typos and finds years and your liner notes too.'],
  ['#mini','Always on','The ticker','Shows what is playing. Tap it to open Now Playing, with the controls, lyrics-style liner notes and up next.'],
- ['[data-p=today]','Every day','On this day','Music history for today’s date. Tap any story to read it right here.'],
+ ['[data-p=today]','Every day','On this day','Music, radio and podcast history for today’s date. Tap any story to read it right here.'],
  ['[data-p=radio]','Live','Radio','AM and FM stations near you, or search any station in the world. Tap ★ to save favourites.'],
  ['[data-p=pods]','Listen and learn','Podcasts','Search every podcast, follow shows, and pick up where you left off.'],
  ['[data-p=mixes]','Free music','The Charts','What’s climbing this week, free and legal, straight from the artists. Search any artist or song; it keeps playing when the list ends.'],
