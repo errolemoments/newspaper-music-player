@@ -752,7 +752,7 @@ const saveStats=()=>save('pv.dstats',S.dstats);
 let mCache=null;const MS=()=>{if(mCache)return mCache;const m={};for(const d in S.dstats)for(const [id,v] of Object.entries(S.dstats[d])){const o=m[id]||(m[id]={p:0,s:0,n:v.n,a:v.a,l:0});o.p+=v.p||0;o.s+=v.s||0;o.l=Math.max(o.l,v.l||0)}return mCache=m};
 const touch=(k,key)=>{S.meta[k][key]=Date.now();save('pv.meta',S.meta);queueSync()};
 const APP_VERSION='__APP_VERSION__'.startsWith('__')?'1.0.0':'__APP_VERSION__';
-const REPO='errolemoments/thuy-ca';
+const REPO='errolemoments/newspaper-music-player';
 const cid=load('pv.cid',null)||(()=>{const c='thuyca-'+Math.random().toString(36).slice(2)+Date.now().toString(36);save('pv.cid',c);return c})();
 
 /* ---------- demo songs, composed in the browser ---------- */
@@ -1251,7 +1251,7 @@ async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google 
  catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}
   smsg(/401/.test(e.message)&&!isG()?'GitHub refused the token. Turn sync off and on with a new token.':`Sync didn't finish (${e.code||e.message}). It will try again.`)}finally{syncing=false}}
 function queueSync(){if(!S.sync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
-$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in the The Newspaper web app at errolemoments.github.io/thuy-ca. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
+$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper web app at errolemoments.github.io/newspaper-music-player. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
  if(!FB){smsg('Getting Google sign-in ready… tap again in a moment.');fbLoad().then(()=>smsg('Ready. Tap Sign in with Google.')).catch(()=>smsg("Couldn't load Google sign-in. Check your connection."));return}
  const pr=new FB.au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});smsg('Opening Google…');
  FB.au.signInWithPopup(FB.auth,pr).then(r=>{smsg(`Signed in as ${r.user.email}. Syncing…`)}).catch(e=>{
