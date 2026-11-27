@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%231ba1e2%22/%3E%3Cpath d=%22M50 14C50 14 25 43 25 61a25 25 0 0 0 50 0C75 43 50 14 50 14Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M20 60q7.5-9 15 0t15 0t15 0t15 0%22 fill=%22none%22 stroke=%22%231ba1e2%22 stroke-width=%225.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <title>Thuy Ca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Righteous&family=VT323&family=Orbitron:wght@400;600;800&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=Space+Mono:wght@400;700&family=Righteous&family=VT323&family=Orbitron:wght@400;600;800&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm and fluid, "water song": big lowercase words, very little chrome, ripples instead of ornament
    IDEA: a handheld player's panorama, where headings run off the edge like a wide poster
@@ -269,6 +269,56 @@ body.np-on .mini{display:none}
 :root[data-pack=future] .btn{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 :root[data-pack=future] .np-art{clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px);box-shadow:none}
 :root[data-pack=future] .hero-name,:root[data-pack=future] .hub h3,:root[data-pack=future] h2{font-weight:600}
+
+/* ---------- meta modern packs ---------- */
+:root[data-pack=meta]{color-scheme:light;--bg:#ebe8dc;--ink:#1d1b19;--mute:#6e685f;--dim:#bdb7a8;--line:#cdc7b6;--card:#f3f1e8;--soft:#2f2c28;--hi:#1d1b19;--edge:#1d1b19;--ph:#d8d3c4;--tile:#f3f1e8;--mini:#ebe8dc;--card2:#f3f1e8;--toastbg:#1d1b19;--hfont:"Space Mono",ui-monospace,monospace;--m1:#ef6b5b;--m2:#f6b8d0;--m3:#4b2a7b;--m4:#f59e1b;--m5:#2a8c87}
+:root[data-pack=metanight]{--bg:#221e1b;--ink:#efe5d8;--mute:#a3968a;--dim:#4a423c;--line:#3d3530;--card:#2a2522;--soft:#ddd1c3;--hi:#ff5a1f;--edge:#ff5a1f;--ph:#332d29;--tile:#2a2522;--mini:#221e1b;--card2:#2a2522;--toastbg:#ff5a1f;--hfont:"Space Mono",ui-monospace,monospace;--m1:#ff5a1f;--m2:#ff5a1f;--m3:#221e1b;--m4:#ff5a1f;--m5:#ff5a1f}
+:root[data-pack^=meta] body{font-family:"Space Mono",ui-monospace,monospace;font-size:15px}
+:root[data-pack^=meta] .pivots button{font-size:clamp(28px,5vw,44px);font-weight:400;letter-spacing:-.03em}
+:root[data-pack^=meta] .pivots button.on::before{content:"//"}
+:root[data-pack^=meta] .brand::before{content:"\25CF\25CF\25CF";letter-spacing:3px;color:var(--m1);font-size:10px;margin-right:4px}
+:root[data-pack^=meta] .brand{color:var(--ink);font-weight:400}
+:root[data-pack^=meta] header.top{border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+:root[data-pack=metanight] header.top{border-bottom-color:var(--m1)}
+:root[data-pack^=meta] .btn,:root[data-pack^=meta] .chip{border-radius:999px;border:1.5px solid var(--m1);color:var(--ink);background:transparent}
+:root[data-pack^=meta] .btn:hover{background:var(--m1);color:#fff}
+:root[data-pack^=meta] .btn.hot,:root[data-pack^=meta] .chip.on{background:var(--m1);border-color:var(--m1);color:#fff}
+:root[data-pack^=meta] input:not([type=range]):not([type=checkbox]),:root[data-pack^=meta] select,:root[data-pack^=meta] textarea{border:1.5px solid var(--ink);background:transparent}
+:root[data-pack^=meta] select{border-radius:999px}
+:root[data-pack=metanight] input:not([type=range]):not([type=checkbox]),:root[data-pack=metanight] select,:root[data-pack=metanight] textarea{border-color:var(--m1)}
+:root[data-pack^=meta] .card,:root[data-pack^=meta] .status,:root[data-pack^=meta] .mt.plain,:root[data-pack^=meta] .mosaic button{border:1.5px solid var(--edge)}
+:root[data-pack^=meta] .mt.plain{color:var(--ink)}
+:root[data-pack^=meta] .mt .num{font-weight:400}
+:root[data-pack^=meta] .live{border-radius:140px 140px 0 0;border:2.5px solid var(--edge);overflow:hidden}
+:root[data-pack^=meta] .song{border-bottom:1px dashed var(--line)}
+:root[data-pack^=meta] .letter{border-radius:999px;border:1.5px solid var(--m1);background:transparent;color:var(--ink);width:auto;padding:0 16px;font-size:18px}
+:root[data-pack^=meta] .np-artist{display:inline-block;border:1.5px solid var(--m1);border-radius:999px;padding:1px 12px;color:var(--ink);font-weight:400;font-size:13px}
+:root[data-pack^=meta] .np-artist::before,:root[data-pack^=meta] .hub h3::before,:root[data-pack^=meta] .sres h3::before,:root[data-pack^=meta] .upnext h3::before,:root[data-pack^=meta] .card h3::before{content:"//"}
+:root[data-pack^=meta] .np-title,:root[data-pack^=meta] .hero-name,:root[data-pack^=meta] h2{font-weight:400;letter-spacing:-.03em}
+:root[data-pack^=meta] .artwrap{padding:16px;border:2.5px solid var(--edge);border-radius:50% 50% 0 0/24% 24% 0 0;background:repeating-linear-gradient(118deg,var(--ink) 0 11px,var(--m2) 11px 22px)}
+:root[data-pack=metanight] .artwrap{background:repeating-linear-gradient(118deg,transparent 0 10px,rgba(255,90,31,.6) 10px 12px)}
+:root[data-pack^=meta] .np-art{border-radius:50% 50% 0 0/24% 24% 0 0;border:2.5px solid var(--edge)}
+:root[data-pack^=meta] .ring{border-radius:50% 50% 0 0/24% 24% 0 0;border-color:var(--m4)}
+:root[data-pack^=meta] .hub-word{writing-mode:vertical-rl;rotate:180deg;font-size:clamp(40px,6vw,64px);opacity:1;top:clamp(130px,16vw,170px);left:max(1.5vw,8px);font-weight:400;letter-spacing:-.04em;color:var(--ink)}
+:root[data-pack^=meta] .hub{padding-left:max(9vw,78px)}
+:root[data-pack^=meta] .giant{opacity:.07}
+:root[data-pack^=meta] .pad{border:1.5px solid var(--edge)}
+:root[data-pack^=meta] .ctl .big{border-color:var(--m1);color:var(--ink)}
+:root[data-pack^=meta] .mini{border-top:1.5px solid var(--edge)}
+:root[data-pack^=meta] .updbar{background:var(--m1)}
+.deco{display:none;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+:root[data-pack^=meta] .deco{display:block}
+:root[data-pack^=meta] .hub,:root[data-pack^=meta] .np,:root[data-pack^=meta] .upnext{position:relative;z-index:1}
+.deco .planet,.artdeco .planet{position:absolute;animation:spin 90s linear infinite}
+.artdeco{display:none;position:absolute;inset:0;pointer-events:none;z-index:2}
+:root[data-pack^=meta] .artdeco{display:block}
+.artdeco .spark{position:absolute;fill:var(--ink)}
+:root[data-pack=metanight] .artdeco .spark{fill:var(--m1)}
+.deco .spark{position:absolute;fill:var(--ink)}
+:root[data-pack=metanight] .deco .spark{fill:var(--m1)}
+.deco .floor{position:absolute;left:-20%;right:-20%;bottom:0;height:46%;background-image:linear-gradient(var(--m1) 1px,transparent 1px),linear-gradient(90deg,var(--m1) 1px,transparent 1px);background-size:56px 40px;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;opacity:.4;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}
+@keyframes spin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.deco .planet{animation:none}}
 @media(max-width:760px){
  .np{grid-template-columns:minmax(0,1fr)}
  .artwrap{width:min(100%,360px)}
@@ -285,6 +335,7 @@ body.np-on .mini{display:none}
 
 <main id="panes">
   <section class="pane" id="pane-home">
+    <div class="deco" id="decoHub"></div>
     <div class="hub-word" id="hubWord">thuy ca</div>
     <div class="hub" id="hub">
       <div><h3>play</h3><div id="hPlay"></div></div>
@@ -304,9 +355,10 @@ body.np-on .mini{display:none}
   <section class="pane" id="pane-now">
     <div class="np-bg" id="npBg"><div class="ph"></div><div class="ph"></div></div>
     <div class="giant" id="giant"></div>
+    <div class="deco" id="decoNow"></div>
     <canvas id="viz"></canvas>
     <div class="np">
-      <div class="artwrap" id="artwrap"><img class="np-art" id="npArt" alt=""></div>
+      <div class="artwrap" id="artwrap"><img class="np-art" id="npArt" alt=""><div class="artdeco" id="artDeco"></div></div>
       <div>
         <div class="np-artist" id="npArtist">nothing playing</div>
         <div class="np-title" id="npTitle">Pick a song</div>
@@ -846,18 +898,35 @@ function renderRewind(){const M=MS(),st=Object.entries(M).filter(([,v])=>v.p>0),
 /* ---------- backup ---------- */
 $('#bkCopy').onclick=()=>copy(JSON.stringify(payload()),'Backup copied');
 $('#bkPaste').onclick=()=>openModal('Restore a backup','Paste a backup copied from Thuy Ca on another device. It merges with what is here.','',v=>{try{mergeRemote(JSON.parse(v));toast('Backup restored')}catch(e){toast("That doesn't look like a backup")}});
-const PACKS=[['metro','Metro','flat tiles, water blue','#1ba1e2','#000','#fff','"Segoe UI",sans-serif',['#1ba1e2','var(--tile)','#fff']],
+const PACKS=[['meta','Meta Modern','cream poster, marbled planets','#ef6b5b','#ebe8dc','#1d1b19','"Space Mono",monospace',['#ef6b5b','#4b2a7b','#f59e1b']],
+ ['metanight','Meta Night','dark print, orange linework','#ff5a1f','#221e1b','#efe5d8','"Space Mono",monospace',['#ff5a1f','#221e1b','#efe5d8']],
+ ['metro','Metro','flat tiles, water blue','#1ba1e2','#000','#fff','"Segoe UI",sans-serif',['#1ba1e2','var(--tile)','#fff']],
  ['minimal','Minimal','paper white, quiet type','#141414','#f3f2ee','#141414','Fraunces,serif',['#141414','#c9c8c1','#e6e5df']],
  ['retro','Retro Hi-Fi','70s sunset stripes','#f37021','#1c130d','#f7e8c9','Righteous,sans-serif',['#f9b234','#f37021','#d6402e']],
  ['arcade','Arcade','8-bit green screen','#39ff6a','#030806','#c6ffd2','VT323,monospace',['#39ff6a','#1d3a28','#c6ffd2']],
  ['future','Futurism','neon glass, sci-fi type','#00e5ff','#03050c','#e9f5ff','Orbitron,sans-serif',['#00e5ff','#aa00ff','#2a3f6b']]];
-function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(P[0]==='metro')delete document.documentElement.dataset.pack;else document.documentElement.dataset.pack=P[0];
+/* original generative decorations for the Meta packs: marbled planets, wireframe globes, sparkles, grid floor */
+const SPARK='M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z';
+let pid=0;
+function planet(c1,c2,seed,size,css){const i='pl'+(pid++);return `<svg class="planet" style="${css}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="f${i}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="turbulence" baseFrequency="0.014" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="78" xChannelSelector="R" yChannelSelector="G"/></filter><pattern id="p${i}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(${seed*47%180})"><rect width="22" height="22" fill="${c1}"/><rect width="8" height="22" fill="${c2}"/></pattern><clipPath id="c${i}"><circle cx="50" cy="50" r="47"/></clipPath></defs><g clip-path="url(#c${i})"><rect x="-30" y="-30" width="160" height="160" fill="url(#p${i})" filter="url(#f${i})"/></g><circle cx="50" cy="50" r="47" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg>`}
+function globe(size,css){return `<svg class="planet" style="${css}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="var(--m1)" stroke-width="1.2"><circle cx="50" cy="50" r="46"/><ellipse cx="50" cy="50" rx="18" ry="46"/><ellipse cx="50" cy="50" rx="34" ry="46"/><path d="M4 50h92M10 28h80M10 72h80"/></svg>`}
+const spark=(size,css)=>`<svg class="spark" style="${css}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPARK}"/></svg>`;
+function paintDeco(id){const night=id==='metanight';const P=(a,b,sd,sz,css)=>night?globe(sz,css):planet(a,b,sd,sz,css);
+ $('#decoHub').innerHTML=id.startsWith('meta')?P('#f59e1b','#1d1b19',3,'clamp(70px,9vw,110px)','right:1%;top:-14px')+P('#f6b8d0','#1d1b19',5,'clamp(46px,5vw,70px)','right:22%;top:20px')+P('#2a8c87','#1d1b19',8,'clamp(140px,18vw,240px)','right:-60px;bottom:-70px')
+  +spark(26,'right:16%;top:12px')+spark(16,'right:33%;top:46px')+spark(20,'right:12%;bottom:30%'):'';
+ $('#decoNow').innerHTML=id.startsWith('meta')?'<div class="floor"></div>'+spark(22,'right:8%;top:6%')+spark(14,'right:3%;top:30%'):'';
+ $('#artDeco').innerHTML=id.startsWith('meta')?P('#f59e1b','#1d1b19',3,'28%','right:-12%;top:-6%')+P('#2a8c87','#1d1b19',8,'24%','left:-11%;bottom:14%')+P('#ef6b5b','#1d1b19',11,'14%','right:-6%;bottom:26%')
+  +spark(30,'left:12%;top:18%')+spark(18,'right:22%;top:30%')+spark(22,'left:30%;bottom:10%'):'';
+ $('#hubWord').textContent=id.startsWith('meta')?'//thuy ca':'thuy ca'}
+function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(P[0]==='metro')delete document.documentElement.dataset.pack;else document.documentElement.dataset.pack=P[0];paintDeco(P[0]);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=P[4];S.pack=P[0];paintPacks()}
 function paintPacks(){const el=$('#packs');if(!el)return;el.innerHTML=PACKS.map(([id,name,desc,ac,bg,ink,pf,sw])=>`<button class="pk${S.pack===id?' on':''}" data-pack="${id}" style="--pbg:${bg};--pink:${ink};--pf:${pf}"><b>${name}</b><small>${desc}</small><i>${sw.map(c=>`<span style="--sw:${c}"></span>`).join('')}</i></button>`).join('')}
 $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b)return;const P=PACKS.find(p=>p[0]===b.dataset.pack);applyPack(P[0]);save('pv.pack',P[0]);
  S.accent=P[3];save('pv.accent',S.accent);S.meta.accent=S.meta.pack=Date.now();save('pv.meta',S.meta);paintSw();setAccent(S.cur);queueSync();toast(P[1]+' theme')};
-S.pack=load('pv.pack','metro');applyPack(S.pack);
-const SW=[['#1ba1e2','water'],['auto','from album art'],['#d80073','magenta'],['#e51400','crimson'],['#fa6800','orange'],['#a4c400','lime'],['#60a917','green'],['#00aba9','teal'],['#0050ef','cobalt'],['#6a00ff','indigo'],['#aa00ff','violet']];
+// the Meta Modern look is the new default; switch everyone to it once
+if(!load('pv.look2',false)){save('pv.look2',true);save('pv.pack','meta');S.accent='#ef6b5b';save('pv.accent',S.accent)}
+S.pack=load('pv.pack','meta');applyPack(S.pack);
+const SW=[['#ef6b5b','coral'],['#1ba1e2','water'],['auto','from album art'],['#d80073','magenta'],['#e51400','crimson'],['#fa6800','orange'],['#a4c400','lime'],['#60a917','green'],['#00aba9','teal'],['#0050ef','cobalt'],['#6a00ff','indigo'],['#aa00ff','violet']];
 function paintSw(){$('#swatches').innerHTML=SW.map(([c,n])=>`<button class="${c==='auto'?'auto':''}${S.accent===c?' on':''}" style="--c:${c}" data-c="${c}" aria-label="${n}" title="${n}">${c==='auto'?'auto':''}</button>`).join('')}
 $('#swatches').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.accent=b.dataset.c;save('pv.accent',S.accent);S.meta.accent=Date.now();save('pv.meta',S.meta);queueSync();paintSw();setAccent(S.cur)};paintSw();
 $('#demoOn').checked=S.demoOn;$('#demoOn').onchange=e=>{S.demoOn=e.target.checked;save('pv.demo',S.demoOn);rebuild()};
@@ -886,7 +955,7 @@ $('#hub').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dat
  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
  if(['dj','sources','rewind','fitter'].includes(k))go(k);else if(k==='shuffle'){if(!S.tracks.length)return;S.shuffle=true;paintCtl();playList(S.tracks,Math.floor(Math.random()*S.tracks.length));go('now')}
  else{const L=S.tracks.filter(x=>S.loved[x.id]);if(!L.length)return toast('No loved songs yet');playList(L,0);go('now')}};
-$('#hub').addEventListener('scroll',()=>{$('#hubWord').style.transform=`translateX(${-$('#hub').scrollLeft*.35}px)`},{passive:true});
+$('#hub').addEventListener('scroll',()=>{if(S.pack?.startsWith('meta'))return;$('#hubWord').style.transform=`translateX(${-$('#hub').scrollLeft*.35}px)`},{passive:true});
 
 /* ---------- pivots + navigation ---------- */
 const PIV=[['home','quickplay'],['collection','collection'],['now','now playing'],['dj','smart dj'],['darkroom','darkroom'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
