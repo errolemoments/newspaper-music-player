@@ -54,7 +54,7 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 - **Music facts:** a "From the archives" box on the front page and under Up Next (no pop-ups; turn off in Sources)
 - **On this day in music:** tap any story to read it inside the app, laid out like an article; what happened, who was born and who we remember in music history today (Wikipedia "On this day" feed), also on the front page
 - **Radio:** AM and FM stations by state with a tuning dial, saved stations and worldwide search (Radio Browser directory)
-- **Mixes:** endless free mixes by mood and genre, built from Creative Commons albums that netlabels share on the Internet Archive, plus curated ad-free stations (SomaFM)
+- **The Charts:** free, legal music posted by the artists themselves on Audius. Trending songs this week, this month, all time or rising, by genre; search any artist or song; plays nonstop, carrying on with similar music when a list ends. Search also finds free live concerts the band allows (Internet Archive Live Music Archive). Plus curated ad-free stations (SomaFM)
 - **First-run tour:** a short guided tour of each section (replay it from Sources)
 - **Podcasts:** search every show and episode (Apple Podcasts directory), follow shows, resume where you left off, −15/+30 and playback speed
 - **Styles:** four newspaper styles: Broadsheet (default), Magazine, Tabloid and Market Edition, Meta Modern (default: cream poster, marbled planets, arched frame), Meta Night, Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources

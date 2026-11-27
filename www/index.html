@@ -269,12 +269,10 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 @media(max-width:600px){.phero{grid-template-columns:minmax(0,1fr)}.phero img{width:min(100%,220px)}}
 
 
-/* ---------- mixes ---------- */
-.mixgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:12px 0 26px}
-.mix{min-height:120px;padding:14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
-.mix b{font:900 24px/1.05 var(--hfont)}.mix small{color:var(--mute);font-size:14px;line-height:1.35}
-.mix.on,.mix:hover{background:var(--ink);color:var(--bg)}.mix.on small,.mix:hover small{color:var(--line)}
-.mix[aria-busy=true] b::after{content:" · mixing…";font:italic 14px var(--hfont)}
+/* ---------- charts ---------- */
+.chscroll{flex-wrap:nowrap;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.chscroll::-webkit-scrollbar{display:none}.chscroll .chip{flex:0 0 auto}
+#pane-mixes .chip{min-height:44px}#pane-mixes .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chn{display:inline-block;min-width:1.7em;font:900 1.05em/1 var(--hfont);color:var(--red)}
 .npfact{border-top:3px double var(--ink);margin-top:18px;padding-top:10px;font:italic 16px/1.45 var(--hfont);color:var(--soft);max-width:70ch}
 .npfact b{font:600 12px/1 var(--sans,inherit);font-style:normal;text-transform:uppercase;letter-spacing:.14em;color:var(--red,var(--ac));display:block;margin-bottom:6px}
 .hfact{font:italic 18px/1.45 var(--hfont);margin:0 0 10px}
@@ -571,12 +569,14 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
   </section>
 
   <section class="pane" id="pane-mixes">
-    <h2>Free mixes</h2>
-    <p class="muted">Endless mixes built from free, legal music: thousands of albums that independent artists and netlabels share on the Internet Archive under Creative Commons licences. Every mix is different.</p>
-    <form class="row" id="artForm" role="search" style="margin:12px 0 4px"><input type="search" id="artQ" placeholder="Search an artist or band" aria-label="Search an artist or band" style="max-width:440px" autocomplete="off"><button class="btn hot" type="submit">Search</button></form>
+    <h2>The Charts</h2>
+    <p class="muted">Free, legal music posted by the artists themselves on Audius. Search any artist or song, or play what's climbing this week. It keeps going when the list ends.</p>
+    <form class="row" id="artForm" role="search" style="margin:12px 0 4px"><input type="search" id="artQ" placeholder="Search an artist or song" aria-label="Search an artist or song" style="max-width:440px" autocomplete="off"><button class="btn hot" type="submit">Search</button></form>
     <div id="artRes" aria-live="polite"></div>
-    <h3>Mixes by mood</h3>
-    <div class="mixgrid" id="mixgrid"></div>
+    <h3>Top of the charts</h3>
+    <div class="chips" id="chT" role="group" aria-label="Chart"></div>
+    <div class="chips chscroll" id="chG" role="group" aria-label="Genre"></div>
+    <div id="chList" aria-live="polite"></div>
     <h3>Curated free stations</h3>
     <p class="muted small">Hand-picked, listener-supported stations with no ads.</p>
     <div id="curated"></div>
@@ -935,7 +935,7 @@ function continuation(){const t=S.cur;if(!t)return[];const inQ=new Set(S.queue.m
  // everything has already played: start a fresh shuffled round
  return S.tracks.filter(x=>x.id!==t.id).sort(()=>Math.random()-.5).slice(0,25)}
 function toggle(){if(!S.cur){const L=S.tracks;if(L.length)playList(L,0);return}ensureCtx();if(S.resumePending){S.resumePending=false;const at=S.resumeAt;const k=S.mixKey,q=S.mixQ;playAt(S.qi).then(()=>{S.mixKey=k;S.mixQ=q;if(at>5&&S.cur?.kind!=='podcast')A.addEventListener('loadedmetadata',()=>{try{A.currentTime=at}catch(e){}},{once:true})});return}if(A.paused){S.want=true;A.play().catch(()=>{})}else{S.want=false;A.pause()}}
-function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-4)extendMix();if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
+function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-6)extendMix();if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
  if(S.dj&&S.qi>=S.queue.length-3)S.queue.push(...djPick(S.cur,12));
  let n=S.shuffle&&!S.dj?Math.floor(Math.random()*S.queue.length):S.qi+1;if(n>=S.queue.length){if(S.repeat===1)n=0;else if(load('pv.keepgo',true)&&!['radio','podcast','mix'].includes(S.cur?.kind)){const more=continuation();if(!more.length){S.want=false;A.pause();return}S.queue.push(...more);toast('Keeps playing: '+(more[0].aa===S.cur?.aa?'more from '+more[0].aa:'Smart DJ picks'))}else{S.want=false;A.pause();return}}playAt(n)}
 function prev(){if(A.currentTime>4){A.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
@@ -1152,13 +1152,13 @@ $('#hub').onclick=e=>{if(e.target.closest('[data-morefact]')){paintFacts();retur
 $('#hub').addEventListener('scroll',()=>{if(S.pack?.startsWith('meta'))return;$('#hubWord').style.transform=`translateX(${-$('#hub').scrollLeft*.35}px)`},{passive:true});
 
 /* ---------- pivots + navigation ---------- */
-const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['mixes','mixes'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
+const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['mixes','charts'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
 $('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join('');
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderMixes();if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
@@ -1376,14 +1376,7 @@ let foldT=0;window.addEventListener('scroll',()=>{if(foldT)return;foldT=requestA
 
 
 /* ---------- free mixes (Internet Archive netlabels) + curated free stations ---------- */
-const MIXES=[['chill','Chill','Laid-back, downtempo grooves','chillout OR downtempo OR chill OR trip-hop'],['electronic','Electronic','House, techno and synths','electronic OR techno OR house OR electronica'],
- ['hiphop','Hip-hop','Beats, rhymes and boom bap','hip-hop OR hiphop OR rap OR instrumental hip-hop'],['jazz','Jazz','Smoky, swinging, modern','jazz OR nu-jazz OR jazz-fusion'],
- ['rock','Rock & indie','Guitars up','rock OR indie OR post-rock OR punk'],['folk','Folk & acoustic','Songwriters and strings','folk OR acoustic OR singer-songwriter'],
- ['ambient','Ambient','Space to think','ambient OR drone OR soundscape'],['lofi','Lo-fi beats','Study and work','lo-fi OR lofi OR beats OR chillhop'],
- ['classical','Classical','Orchestras and solo piano','classical OR piano OR orchestral'],['world','World','Rhythms from everywhere','world OR reggae OR afrobeat OR latin OR dub']];
-let mixLoading=false;S.mixKey=null;
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
-function unlockAudio(){/* start sound from the tap itself so phones allow the mix to play when it's ready */try{ensureCtx();if(A&&!A.paused)return;aR.src=SILENT;aR.play().catch(()=>{})}catch(e){}}
+/* ---------- the charts: free, legal music from Audius ---------- */
 const durOf=v=>{if(!v)return 0;if(/:/.test(v)){return String(v).split(':').reduce((a,x)=>a*60+(+x||0),0)}return parseFloat(v)||0};
 function iaTracks(md,ident,fallbackCreator,all){const files=(md.files||[]).filter(f=>/\.mp3$/i.test(f.name)&&!/_64kb\.mp3$|sample/i.test(f.name)&&(durOf(f.length)||200)>45).filter((f,i,a)=>{const k=f.name.replace(/(_vbr)?\.mp3$/i,'');return a.findIndex(g=>g.name.replace(/(_vbr)?\.mp3$/i,'')===k)===i});
  const pick=all?files.sort((a,b)=>(parseInt(a.track)||0)-(parseInt(b.track)||0)||a.name.localeCompare(b.name,undefined,{numeric:true})):files.sort(()=>Math.random()-.5).slice(0,3);
@@ -1391,42 +1384,62 @@ function iaTracks(md,ident,fallbackCreator,all){const files=(md.files||[]).filte
  return pick.map(f=>({id:`ia:${ident}/${f.name}`,kind:'mix',title:(f.title||f.name.split('/').pop().replace(/\.mp3$/i,'').replace(/^[\d\s._-]+/,'').replace(/_/g,' ')).trim()||'Untitled',artist:f.artist||f.creator||cr,aa:f.artist||cr,
   album:alb,src:`https://archive.org/download/${encodeURIComponent(ident)}/${f.name.split('/').map(encodeURIComponent).join('/')}`,art:`https://archive.org/services/img/${encodeURIComponent(ident)}`,dur:durOf(f.length),iaPage:`https://archive.org/details/${ident}`}))}
 async function iaSearch(q,rows=120){const r=await pj(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&fl[]=collection&rows=${rows}&sort[]=downloads+desc&output=json`,{},15000);return r.response?.docs||[]}
-/* start a mix: plays the first ready album right away and keeps adding the rest */
-async function startMix(subjectQ,label,key){const docs=(await iaSearch(`collection:(netlabels OR freemusicarchive) AND mediatype:audio AND subject:(${subjectQ})`)).sort(()=>Math.random()-.5).slice(0,10);
- if(!docs.length)throw new Error('empty');let started=false,count=0;S.mixQ=subjectQ;
- await new Promise((resolve,reject)=>{let left=docs.length;docs.forEach(d=>pj(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}`,{},15000).then(md=>{const tr=iaTracks(md,d.identifier,d.creator,false);if(!tr.length)return;count+=tr.length;
-   if(!started){started=true;playList(tr,0);S.mixKey=key||'artist';S.mixQ=subjectQ;toast(`${label} mix is on`);resolve()}else if(S.mixQ===subjectQ){const have=new Set(S.queue.map(t=>t.id));S.queue.push(...tr.filter(t=>!have.has(t.id)));paintQueue()}})
-  .catch(()=>{}).finally(()=>{if(--left===0&&!started)reject(new Error('empty'))}))})}
-async function extendMix(){if(mixLoading||!S.mixQ)return;mixLoading=true;try{const docs=(await iaSearch(`collection:(netlabels OR freemusicarchive) AND mediatype:audio AND subject:(${S.mixQ})`)).sort(()=>Math.random()-.5).slice(0,6);
- const lists=await Promise.all(docs.map(d=>pj(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}`,{},15000).then(md=>iaTracks(md,d.identifier,d.creator,false)).catch(()=>[])));const have=new Set(S.queue.map(t=>t.id));S.queue.push(...lists.flat().filter(t=>!have.has(t.id)).sort(()=>Math.random()-.5));paintQueue()}catch(e){}finally{mixLoading=false}}
-function renderMixes(){$('#mixgrid').innerHTML=MIXES.map(([k,n,d])=>`<button class="mix${S.mixKey===k?' on':''}" data-mix="${k}"><b>${n}</b><small>${d}</small></button>`).join('');loadCurated()}
-$('#mixgrid').onclick=e=>{const b=e.target.closest('[data-mix]');if(!b)return;if(!CAN_NET)return toast('Mixes play in the installed app');
- const m=MIXES.find(x=>x[0]===b.dataset.mix);unlockAudio();b.setAttribute('aria-busy','true');go('now');$('#npTitle').textContent=`Mixing your ${m[1]} mix…`;$('#npArtist').textContent='Free mixes';
- startMix(m[3],m[1],m[0]).then(()=>renderMixes()).catch(()=>{toast("Couldn't reach the free music library. Check your connection and try again.");$('#npTitle').textContent='Pick a song'}).finally(()=>b.removeAttribute('aria-busy'))};
-/* artist search: their free recordings (concerts, netlabel releases, historic 78s), an artist mix in their style, and stations that play them */
-const GENRE_Q={'hip-hop/rap':'hip-hop OR hiphop OR rap','r&b/soul':'soul OR rnb OR funk OR r&b','pop':'pop OR synthpop OR indie pop','rock':'rock OR indie OR alternative','alternative':'alternative OR indie OR rock',
- 'electronic':'electronic OR electronica OR synth','dance':'dance OR house OR electronic','jazz':'jazz','blues':'blues','country':'country OR americana OR bluegrass','folk':'folk OR acoustic','singer/songwriter':'singer-songwriter OR folk OR acoustic',
- 'classical':'classical OR piano OR orchestral','reggae':'reggae OR dub OR ska','latin':'latin OR salsa OR cumbia','world':'world','soundtrack':'ambient OR soundtrack OR cinematic','christian & gospel':'gospel OR christian','metal':'metal OR heavy metal','punk':'punk','k-pop':'pop OR k-pop','new age':'ambient OR new age'};
-let artRes={recs:[],stations:[],genreQ:null,name:''},artTok=0;
-$('#artForm').onsubmit=async e=>{e.preventDefault();const q=$('#artQ').value.trim();if(!q)return;if(!CAN_NET)return toast('Artist search works in the installed app');const my=++artTok,el=$('#artRes');
- el.innerHTML='<p class="muted">Searching…</p>';
- let name=q,genre='';try{const it=await itunes(`search?entity=musicArtist&limit=3&term=${encodeURIComponent(q)}`);const a=(it.results||[])[0];if(a){name=a.artistName;genre=a.primaryGenreName||''}}catch(e){}
- const safe=name.replace(/["\\]/g,'');const words=safe.split(/\s+/).filter(Boolean).map(w=>w.replace(/[^\w'-]/g,'')).filter(Boolean).join(' AND ');
- const [recs,st1,st2]=await Promise.all([iaSearch(`mediatype:(audio OR etree) AND collection:(etree OR netlabels OR georgeblood OR 78rpm OR freemusicarchive) AND (creator:("${safe}") OR (title:(${words}) AND creator:(${words})))`,40).catch(()=>[]),
-  rb(`/json/stations/search?name=${encodeURIComponent(name)}&hidebroken=true&order=clickcount&reverse=true&limit=8`).catch(()=>[]),
-  genre?rb(`/json/stations/search?tag=${encodeURIComponent(genre.split('/')[0].toLowerCase())}&countrycode=US&hidebroken=true&order=clickcount&reverse=true&limit=8`).catch(()=>[]):Promise.resolve([])]);
- if(my!==artTok)return;const gq=GENRE_Q[genre.toLowerCase()]||(genre?genre.toLowerCase().replace(/[^a-z0-9 -]/g,' '):null);
- const seen=new Set();artRes={name,genre,genreQ:gq,recs:recs.filter(d=>!seen.has(d.identifier)&&seen.add(d.identifier)).map((d,i)=>[([].concat(d.creator||'').join(' ').toLowerCase().trim()===name.toLowerCase()?0:1),i,d]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).slice(0,12),stations:[...st1,...st2].filter((x,i,a)=>a.findIndex(y=>y.stationuuid===x.stationuuid)===i).slice(0,10).map(stTrack)};
- const kind=d=>{const c=[].concat(d.collection||[]).join(' ');return /etree/.test(c)?'Live concert':/78rpm|georgeblood/.test(c)?'Historic recording':/netlabels/.test(c)?'Netlabel release':'Recording'};
- el.innerHTML=`<h3>${esc(name)}${genre?` <span class="muted small">· ${esc(genre)}</span>`:''}</h3>`
-  +(gq?`<div class="mixgrid" style="margin:8px 0 14px"><button class="mix" data-amix><b>${esc(name)} mix</b><small>Free music in the style of ${esc(name)}${genre?' ('+esc(genre)+')':''}</small></button></div>`:'')
-  +(artRes.recs.length?`<h3>Free recordings</h3>`+artRes.recs.map((d,i)=>`<div class="song" data-rec="${i}"><img src="https://archive.org/services/img/${esc(encodeURIComponent(d.identifier))}" alt="" loading="lazy"><div><b>${esc([].concat(d.title||d.identifier).join(' '))}</b><small>${esc([].concat(d.creator||'').join(', '))}${d.year?' · '+esc(d.year):''} · ${kind(d)}</small></div><span class="d"></span><span></span></div>`).join('')
-   :`<p class="muted">No free recordings by ${esc(name)} turned up${gq?', so try the mix in their style above':''}. Most popular artists' albums aren't free; play those from your own collection or Plex. Free recordings here are band-approved live concerts, netlabel releases and historic 78s.</p>`)
-  +(artRes.stations.length?`<h3>Stations to try</h3>`+artRes.stations.map((t,i)=>`<div class="song st" data-ast="${i}"><img src="${esc(t.art||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(t.title)}</b><small>${esc(t.artist)}${t.tags?' · '+esc(t.tags):''}</small></div><span class="d">live</span><span></span></div>`).join(''):'')};
-$('#artRes').onclick=async e=>{if(e.target.closest('[data-amix]')){unlockAudio();go('now');$('#npTitle').textContent=`Mixing your ${artRes.name} mix…`;startMix(artRes.genreQ,artRes.name,'artist').catch(()=>{toast("Couldn't build that mix right now.");$('#npTitle').textContent='Pick a song'});return}
- const st=e.target.closest('[data-ast]');if(st){S.mixKey=null;playList(artRes.stations,+st.dataset.ast);return}
- const r=e.target.closest('[data-rec]');if(!r)return;const d=artRes.recs[+r.dataset.rec];unlockAudio();toast('Opening '+[].concat(d.title||'').join(' ')+'…');
- try{const md=await pj(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}`,{},15000);const tr=iaTracks(md,d.identifier,d.creator,true);if(!tr.length)return toast('No playable files in that one. Try another.');playList(tr,0);go('now')}catch(err){toast("Couldn't open that recording right now.")}};
+const AUD='https://api.audius.co/v1',AUDK='app_name=newspaper-music-player';
+const aud=(u,ms=12000)=>pj(AUD+u+(u.includes('?')?'&':'?')+AUDK,{},ms);
+const audOK=t=>t&&t.is_streamable!==false&&!t.is_stream_gated&&!t.stream_conditions&&!t.is_delete&&t.is_available!==false&&t.user&&!t.user.is_deactivated;
+const audTrack=t=>({id:'au:'+t.id,kind:'mix',title:t.title||'Untitled',artist:t.user?.name||'',aa:t.user?.name||'',album:t.genre?t.genre+' · Audius':'Audius',genre:t.genre||'',
+ src:`${AUD}/tracks/${t.id}/stream?${AUDK}`,art:t.artwork?.['480x480']||t.artwork?.['150x150']||'',dur:t.duration||0,plays:t.play_count||0,verified:!!t.user?.is_verified,iaPage:'https://audius.co'+(t.permalink||'')});
+const plays=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'K':String(n||0);
+const CH_G=[['','All genres'],['Hip-Hop/Rap','Hip-hop'],['R&B/Soul','R&B'],['Pop','Pop'],['Electronic','Electronic'],['House','House'],['Lo-Fi','Lo-fi'],['Rock','Rock'],['Alternative','Alternative'],['Latin','Latin'],['Jazz','Jazz'],['Ambient','Ambient'],['Country','Country'],['Reggae','Reggae'],['Classical','Classical']];
+const CH_T=[['week','This week'],['month','This month'],['allTime','All time'],['rising','Rising']];
+let chG=load('pv.chG',''),chT=load('pv.chT','week'),chList=[],chSpec=null,chTok=0,mixLoading=false;S.mixKey=null;
+async function moreFor(spec){
+ if(spec.t==='trend'){const u=spec.u?`/tracks/trending/underground?limit=30&offset=${spec.o}`:`/tracks/trending?${spec.g?'genre='+encodeURIComponent(spec.g)+'&':''}time=${spec.time||'week'}&limit=30&offset=${spec.o}`;
+  const r=await aud(u);spec.o+=30;return(r.data||[]).filter(audOK).map(audTrack)}
+ if(spec.t==='user'){const r=await aud(`/users/${spec.id}/tracks?limit=50&offset=${spec.o}`);spec.o+=50;return(r.data||[]).filter(audOK).sort((a,b)=>(b.play_count||0)-(a.play_count||0)).map(audTrack)}
+ return[]}
+function playStream(list,i,spec){playList(list,i);S.mixKey='aud';S.mixQ=spec;go('now')}
+async function extendMix(){if(mixLoading||!S.mixQ)return;mixLoading=true;try{let tr=await moreFor(S.mixQ);
+ /* an artist or a search ran out: carry on with the same kind of music */
+ if(!tr.length&&S.mixQ.t!=='trend'){S.mixQ={t:'trend',g:S.mixQ.g||S.cur?.genre||'',o:0,time:'month'};tr=await moreFor(S.mixQ)}
+ if(!tr.length&&S.mixQ.o>30){S.mixQ.o=0;tr=await moreFor(S.mixQ)}
+ const have=new Set(S.queue.map(t=>t.id));S.queue.push(...tr.filter(t=>!have.has(t.id)));paintQueue()}catch(e){}finally{mixLoading=false}}
+function renderCharts(){loadCurated();$('#chT').innerHTML=CH_T.map(([k,n])=>`<button class="chip" data-cht="${k}" aria-pressed="${k===chT}">${n}</button>`).join('');
+ $('#chG').innerHTML=CH_G.map(([g,n])=>`<button class="chip" data-chg="${esc(g)}" aria-pressed="${g===chG}"${chT==='rising'?' disabled':''}>${esc(n)}</button>`).join('');
+ if(chList.length&&chSpec&&chSpec.key===chT+'|'+chG)paintChart();else loadChart()}
+async function loadChart(){const el=$('#chList');if(!CAN_NET){el.innerHTML='<p class="muted">The charts play in the installed app.</p>';return}
+ const my=++chTok;el.innerHTML='<p class="muted">Setting the charts…</p>';const spec={t:'trend',g:chT==='rising'?'':chG,o:0,time:chT==='rising'?'week':chT,u:chT==='rising',key:chT+'|'+chG};
+ try{const tr=await moreFor(spec);if(my!==chTok)return;chList=tr;chSpec=spec;paintChart()}
+ catch(e){if(my===chTok)el.innerHTML=`<p class="muted">The charts couldn't be reached just now. <button class="btn slim" data-chretry>Try again</button></p>`}}
+const audRow=(t,i,attr,rank)=>`<div class="song" ${attr}="${i}"><img src="${esc(t.art)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${rank?`<span class="chn">${i+1}</span>`:''}${esc(t.title)}</b><small>${esc(t.artist)}${t.verified?' ✓':''} · ${plays(t.plays)} plays</small></div><span class="d">${t.dur?fmt(t.dur):''}</span><span></span></div>`;
+function paintChart(){$('#chList').innerHTML=chList.length?`<div class="row" style="margin:4px 0 10px"><button class="btn hot" data-chall>Play the chart</button></div>`+chList.map((t,i)=>audRow(t,i,'data-ch',1)).join(''):'<p class="muted">Nothing on this chart right now. Try another genre.</p>'}
+$('#pane-mixes').addEventListener('click',e=>{const tb=e.target.closest('[data-cht]');if(tb){chT=tb.dataset.cht;save('pv.chT',chT);renderCharts();return}
+ const gb=e.target.closest('[data-chg]');if(gb){chG=gb.dataset.chg;save('pv.chG',chG);renderCharts();return}
+ if(e.target.closest('[data-chretry]')){loadChart();return}
+ if(e.target.closest('[data-chall]')&&chList.length){playStream(chList,0,{...chSpec});return}
+ const r=e.target.closest('[data-ch]');if(r)playStream(chList,+r.dataset.ch,{...chSpec})});
+/* search: artists and songs on Audius, plus free live concerts the bands allow */
+let artRes={users:[],tracks:[],recs:[]},artTok=0;
+$('#artForm').onsubmit=async e=>{e.preventDefault();const q=$('#artQ').value.trim();if(!q)return;if(!CAN_NET)return toast('Search works in the installed app');const my=++artTok,el=$('#artRes');
+ el.innerHTML='<p class="muted">Searching…</p>';const enc=encodeURIComponent(q);
+ const [us,ts]=await Promise.all([aud(`/users/search?query=${enc}`).catch(()=>null),aud(`/tracks/search?query=${enc}`).catch(()=>null)]);
+ if(my!==artTok)return;
+ const users=(us?.data||[]).filter(u=>u.track_count>0&&!u.is_deactivated).sort((a,b)=>(b.is_verified-a.is_verified)||(b.follower_count-a.follower_count)).slice(0,5);
+ const tracks=(ts?.data||[]).filter(audOK).map(audTrack).slice(0,20);
+ const liveName=(users[0]&&users[0].is_verified?users[0].name:q).replace(/["\\]/g,'');
+ const recs=await iaSearch(`mediatype:etree AND collection:etree AND creator:("${liveName}")`,8).catch(()=>[]);if(my!==artTok)return;
+ artRes={users,tracks,recs:recs.filter(d=>[].concat(d.creator||'').join(' ').toLowerCase().trim()===liveName.toLowerCase())};
+ if(!us&&!ts){el.innerHTML=`<p class="muted">Search couldn't connect just now. Check your connection and try again.</p>`;return}
+ el.innerHTML=(users.length?`<h3>Artists</h3>`+users.map((u,i)=>`<div class="song" data-au="${i}"><img src="${esc(u.profile_picture?.['150x150']||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(u.name)}${u.is_verified?' ✓':''}</b><small>${plays(u.follower_count)} followers · ${u.track_count} tracks</small></div><span class="d">play</span><span></span></div>`).join(''):'')
+  +(tracks.length?`<h3>Songs</h3>`+tracks.map((t,i)=>audRow(t,i,'data-at')).join(''):'')
+  +(artRes.recs.length?`<h3>Live shows</h3><p class="muted small">Concert recordings the band allows fans to share.</p>`+artRes.recs.map((d,i)=>`<div class="song" data-rec="${i}"><img src="https://archive.org/services/img/${esc(encodeURIComponent(d.identifier))}" alt="" loading="lazy"><div><b>${esc([].concat(d.title||d.identifier).join(' '))}</b><small>${esc([].concat(d.creator||'').join(', '))}${d.year?' · '+esc(d.year):''}</small></div><span class="d"></span><span></span></div>`).join(''):'')
+  ||`<p class="muted">Nothing free turned up for “${esc(q)}”. Big-label artists usually aren't on free services, so play them from your own collection or Plex.</p>`};
+$('#artRes').onclick=async e=>{const u=e.target.closest('[data-au]');
+ if(u){const a=artRes.users[+u.dataset.au];toast('Loading '+a.name+'…');try{const spec={t:'user',id:a.id,o:0};const tr=await moreFor(spec);if(!tr.length)return toast('No playable songs from '+a.name+' right now');
+   const gc={};tr.forEach(t=>{if(t.genre)gc[t.genre]=(gc[t.genre]||0)+1});spec.g=Object.keys(gc).sort((x,y)=>gc[y]-gc[x])[0]||'';playStream(tr,0,spec)}catch(err){toast("Couldn't load that artist just now")}return}
+ const t=e.target.closest('[data-at]');if(t){const i=+t.dataset.at;playStream(artRes.tracks,i,{t:'search',g:artRes.tracks[i].genre,o:0});return}
+ const r=e.target.closest('[data-rec]');if(!r)return;const d=artRes.recs[+r.dataset.rec];toast('Opening the show…');
+ try{const md=await pj(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}`,{},15000);const tr=iaTracks(md,d.identifier,d.creator,true);if(!tr.length)return toast('No playable files in that one. Try another.');playList(tr,0);go('now')}catch(err){toast("Couldn't open that show right now.")}};
 let curList=[];
 async function loadCurated(){const el=$('#curated');if(curList.length){paintCurated();return}if(!CAN_NET){el.innerHTML='<p class="muted">Stations play in the installed app.</p>';return}
  try{curList=(await rb('/json/stations/search?name=SomaFM&hidebroken=true&order=clickcount&reverse=true&limit=24')).map(stTrack).map(t=>({...t,title:t.title.replace(/\s*\((\d+k|[^)]*kbps)[^)]*\)/i,''),artist:(t.tags||'Listener-supported').replace(/,/g,' ·')}))
@@ -1447,7 +1460,7 @@ const TOUR=[[null,'Welcome','Welcome to The Newspaper','Your music, laid out lik
  ['[data-p=today]','Every day','On this day','Music history for today’s date. Tap any story to read it right here.'],
  ['[data-p=radio]','Live','Radio','AM and FM stations near you, or search any station in the world. Tap ★ to save favourites.'],
  ['[data-p=pods]','Listen and learn','Podcasts','Search every podcast, follow shows, and pick up where you left off.'],
- ['[data-p=mixes]','Free music','Mixes','Endless free mixes by mood and genre, plus curated stations with no ads.'],
+ ['[data-p=mixes]','Free music','The Charts','What’s climbing this week, free and legal, straight from the artists. Search any artist or song; it keeps playing when the list ends.'],
  ['[data-p=sources]','Make it yours','Sources','Add music from this device or sign in to Plex, sign in with Google to sync across devices, and choose a newspaper style.'],
  [null,'All set','That’s the tour','You can take it again any time from Sources. Enjoy the paper.']];
 let tourI=0,tourReturn=null;
