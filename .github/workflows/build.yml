@@ -71,6 +71,28 @@ jobs:
           name: ThuyCa-Android
           path: ThuyCa.apk
 
+  webapp:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp version
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          sed -i "s/__APP_VERSION__/$V-$(date +%s)/g" www/sw.js
+          sed -i "s/__APP_VERSION__/$V/g" www/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   release:
     needs: [desktop, android]
     runs-on: ubuntu-latest

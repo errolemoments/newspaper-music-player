@@ -2,6 +2,9 @@
 
 Thuy Ca ("water song") is a Metro-style music player for your own music: local files and your Plex server. Runs on Mac, Windows and Android from one codebase (`www/index.html`).
 
+## Android phones with Advanced Protection (or any phone): install the web app
+Open **https://errolemoments.github.io/thuy-ca/** in Chrome, then tap **Install** on the blue bar (or Chrome menu → **Add to Home screen**). It opens full screen with the Thuy Ca icon and updates itself every time it opens. Plex connects over its secure (https) connection.
+
 ## Get the installers (no coding tools needed on your computer)
 
 1. Create a new **private** repository on GitHub and upload everything in this folder.

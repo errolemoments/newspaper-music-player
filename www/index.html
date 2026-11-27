@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%231ba1e2%22/%3E%3Cpath d=%22M50 14C50 14 25 43 25 61a25 25 0 0 0 50 0C75 43 50 14 50 14Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M20 60q7.5-9 15 0t15 0t15 0t15 0%22 fill=%22none%22 stroke=%22%231ba1e2%22 stroke-width=%225.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <title>Thuy Ca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -424,6 +427,8 @@ const fmt=s=>{if(!isFinite(s)||s<0)return '0:00';s=Math.round(s);const h=Math.fl
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
 const IS_APP=/Electron|ThuyCaApp/.test(navigator.userAgent)||!!window.Capacitor;
+const IS_PWA=!IS_APP&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+const CAN_NET=IS_APP||IS_PWA;
 if(/Electron/.test(navigator.userAgent)&&/Mac/.test(navigator.platform))document.body.classList.add('mac');
 
 const P=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -506,7 +511,7 @@ $('#dirIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 const ph=tok=>{const h={'Accept':'application/json','X-Plex-Product':'Thuy Ca','X-Plex-Client-Identifier':cid,'X-Plex-Version':'1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Thuy Ca'};if(tok)h['X-Plex-Token']=tok;return h};
 async function pj(url,opt={},ms=9000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{...opt,signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
 const pmsg=(h)=>{$('#plexMsg').innerHTML=h};
-const blocked=e=>pmsg(IS_APP?`Couldn't reach Plex (${esc(e.message||e)}). Check that the server is on and this device is on the same network, or try the manual address.`:`This web preview can't reach outside servers, so Plex works in the installed Mac, Windows and Android apps. Local files and the demo work here.`);
+const blocked=e=>pmsg(CAN_NET?`Couldn't reach Plex (${esc(e.message||e)}). Check that the server is on and this device is on the same network, or try the manual address.`:`This web preview can't reach outside servers, so Plex works in the installed Mac, Windows and Android apps. Local files and the demo work here.`);
 async function plexSignIn(){pmsg('Asking Plex for a sign-in code…');let pin;try{pin=await pj('https://plex.tv/api/v2/pins?strong=true',{method:'POST',headers:ph()})}catch(e){return blocked(e)}
  const url=`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Thuy%20Ca`;
  pmsg(`Approve Thuy Ca in the Plex page that opened. If nothing opened, <a href="${esc(url)}" target="_blank" rel="noopener">open the Plex sign-in page</a>. Waiting…`);try{window.open(url,'_blank')}catch(e){}
@@ -516,7 +521,7 @@ async function plexSignIn(){pmsg('Asking Plex for a sign-in code…');let pin;tr
  const servers=(res||[]).filter(r=>(r.provides||'').includes('server'));if(!servers.length)return pmsg('No Plex Media Servers on this account.');
  pmsg('Choose a server:');$('#plexServers').innerHTML='<div class="row" style="margin-top:10px">'+servers.map((s,i)=>`<button class="btn slim" data-srv="${i}">${esc(s.name)}</button>`).join('')+'</div>';
  $$('[data-srv]').forEach(b=>b.onclick=async()=>{const s=servers[+b.dataset.srv];const token=s.accessToken||tok;
-  const cons=[...(s.connections||[])].sort((a,b)=>(a.relay-b.relay)||(b.local-a.local));pmsg(`Connecting to ${esc(s.name)}…`);
+  const cons=[...(s.connections||[])].filter(c=>location.protocol!=='https:'||/^https:/.test(c.uri)).sort((a,b)=>(a.relay-b.relay)||(b.local-a.local));pmsg(`Connecting to ${esc(s.name)}…`);
   for(const c of cons){try{await pj(c.uri+'/identity',{headers:ph(token)},4000);S.plex={uri:c.uri,token,name:s.name};save('pv.plex',S.plex);$('#plexServers').innerHTML='';return loadPlex()}catch(e){}}
   pmsg(`Couldn't reach ${esc(s.name)} from this device.`)})}
 async function loadPlex(){const X=S.plex;if(!X)return;pmsg(`Loading music from ${esc(X.name)}…`);
@@ -531,7 +536,7 @@ function plexRate(t,on){if(t.kind!=='plex'||!S.plex)return;fetch(`${S.plex.uri}/
 function scrobble(t){if(t.kind!=='plex'||!S.plex)return;fetch(`${S.plex.uri}/:/scrobble?identifier=com.plexapp.plugins.library&key=${encodeURIComponent(t.rk)}`,{headers:ph(S.plex.token)}).catch(()=>{})}
 $('#plexIn').onclick=plexSignIn;$('#plexRefresh').onclick=()=>S.plex?loadPlex():toast('Connect a server first');
 $('#plexOut').onclick=()=>{S.plex=null;save('pv.plex',null);S.plexT=[];rebuild();pmsg('Disconnected.')};
-$('#pxGo').onclick=()=>{const u=$('#pxUrl').value.trim().replace(/\/+$/,''),t=$('#pxTok').value.trim();if(!/^https?:\/\//.test(u)||!t)return toast('Enter the server address and token');S.plex={uri:u,token:t,name:u.replace(/^https?:\/\//,'')};save('pv.plex',S.plex);loadPlex()};
+$('#pxGo').onclick=()=>{const u=$('#pxUrl').value.trim().replace(/\/+$/,''),t=$('#pxTok').value.trim();if(!/^https?:\/\//.test(u)||!t)return toast('Enter the server address and token');if(location.protocol==='https:'&&/^http:/.test(u))toast('The web app can only reach https addresses. Use Sign in with Plex instead.');S.plex={uri:u,token:t,name:u.replace(/^https?:\/\//,'')};save('pv.plex',S.plex);loadPlex()};
 
 /* ---------- library ---------- */
 const cmp=(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base',numeric:true});
@@ -815,7 +820,7 @@ function mergeRemote(r){if(!r||typeof r!=='object')return;const rm=r.meta||{love
 const gh=(path,opt={})=>pj('https://api.github.com'+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+S.sync.token,...(opt.body?{'Content-Type':'application/json'}:{})}},20000);
 async function findGist(){for(let pg=1;pg<=5;pg++){const L=await gh(`/gists?per_page=100&page=${pg}`);const g=L.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(L.length<100)break}
  const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Thuy Ca sync (managed by the app)',public:false,files:{[GF]:{content:JSON.stringify(payload())}}})});return g.id}
-async function syncNow(manual){if(!S.sync?.token){if(manual)toast('Turn on sync first');return}if(!IS_APP){smsg('Sync works in the installed apps.');return}if(syncing)return;syncing=true;smsg('Syncing…');
+async function syncNow(manual){if(!S.sync?.token){if(manual)toast('Turn on sync first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;syncing=true;smsg('Syncing…');
  try{if(!S.sync.gist){S.sync.gist=await findGist();save('pv.sync',S.sync)}const g=await gh('/gists/'+S.sync.gist),f=g.files[GF];let txt=f?.content||'{}';
   if(f?.truncated)txt=await (await fetch(f.raw_url)).text();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());
   if(out!==txt)await gh('/gists/'+S.sync.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:out}}})});S.sync.last=Date.now();save('pv.sync',S.sync);
@@ -829,13 +834,14 @@ $('#syncOff').onclick=()=>{S.sync=null;save('pv.sync',null);smsg('Sync is off. Y
 if(S.sync?.token){smsg(S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
 
 /* ---------- updates ---------- */
-const BR=window.thuyca||null,PLAT=BR?.platform||(window.Capacitor||/Android/.test(navigator.userAgent)?'android':'web');
+const BR=window.thuyca||null,PLAT=BR?.platform||(window.Capacitor||/ThuyCaApp/.test(navigator.userAgent)?'android':IS_PWA?'pwa':'web');
 const umsg=t=>{$('#updMsg').textContent=t};let updUrl=null;
 const newer=(a,b)=>{const x=a.replace(/^v/,'').split(/[.-]/).map(Number),y=b.replace(/^v/,'').split(/[.-]/).map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 function showUpd(text,btn,fn){$('#updText').textContent=text;$('#updGo').textContent=btn;$('#updGo').onclick=fn;$('#updBar').hidden=false}
 $('#updX').onclick=()=>{$('#updBar').hidden=true};
 if(BR?.onUpdate)BR.onUpdate(d=>{if(d.state==='downloading')umsg(`Downloading version ${d.version}…`);else if(d.state==='ready'){umsg(`Version ${d.version} is ready.`);showUpd(`Thuy Ca ${d.version} is ready`,'Restart',()=>BR.install())}else if(d.state==='none')umsg(`You have the latest version (${APP_VERSION}).`)});
-async function checkUpdate(manual){if(PLAT==='web'){umsg(`Version ${APP_VERSION}. Updates are checked in the installed apps.`);return}
+async function checkUpdate(manual){if(PLAT==='pwa'){umsg(`Version ${APP_VERSION}. The web app updates itself each time it opens.`);try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();if(manual)toast('Up to date')}catch(e){}return}
+ if(PLAT==='web'){umsg(`Version ${APP_VERSION}. Updates are checked in the installed apps.`);return}
  if(BR?.autoInstall){umsg('Checking for updates…');try{const v=await BR.check();umsg(v&&newer(v,APP_VERSION)?`Downloading version ${v}…`:`You have the latest version (${APP_VERSION}).`)}catch(e){umsg("Couldn't check for updates right now.")}save('pv.updAt',Date.now());return}
  umsg('Checking for updates…');try{const r=await pj(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}},12000);save('pv.updAt',Date.now());
   const v=(r.tag_name||'').replace(/^v/,'');if(!v||!newer(v,APP_VERSION)){umsg(`You have the latest version (${APP_VERSION}).`);if(manual)toast('Up to date');return}
@@ -847,11 +853,16 @@ async function checkUpdate(manual){if(PLAT==='web'){umsg(`Version ${APP_VERSION}
 $('#updCheck').onclick=()=>checkUpdate(true);
 $('#updAuto').checked=load('pv.updAuto',true);$('#updAuto').onchange=e=>save('pv.updAuto',e.target.checked);
 umsg(`Version ${APP_VERSION}`);
-if(load('pv.updAuto',true)&&PLAT!=='web'){if(Date.now()-load('pv.updAt',0)>6*3600e3)setTimeout(()=>checkUpdate(false),8000);setInterval(()=>checkUpdate(false),6*3600e3)}
+if(load('pv.updAuto',true)&&PLAT!=='web'&&PLAT!=='pwa'){if(Date.now()-load('pv.updAt',0)>6*3600e3)setTimeout(()=>checkUpdate(false),8000);setInterval(()=>checkUpdate(false),6*3600e3)}
+
+/* ---------- installable web app ---------- */
+if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd('Thuy Ca was updated','Reload',()=>location.reload())})}catch(e){}}
+let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install Thuy Ca on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
 
 /* ---------- start ---------- */
 $('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
-if(S.plex)loadPlex();else if(!IS_APP)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
+if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
 }
 </script>
 </body>
