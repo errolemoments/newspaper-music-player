@@ -1197,15 +1197,16 @@ if(load('pv.updAuto',true)&&PLAT!=='web'&&PLAT!=='pwa'){if(Date.now()-load('pv.u
 
 
 /* ---------- on this day in music (Wikipedia) ---------- */
-const MUSIC_RE=/\b(albums?|songs?|singles?|singer|songwriter|musicians?|band|rapper|composer|conductor|pianist|guitarist|drummer|bassist|violinist|cellist|saxophonist|trumpeter|operas?|symphon(y|ies)|concertos?|orchestras?|music|musical|concerts?|Grammy|hip[- ]hop|rock and roll|jazz|blues|Billboard|Beatles|MTV|Woodstock|Eurovision|vinyl|phonograph|record label|recording artist)\b/i;
+const MUSIC_RE=/\b(singer|songwriter|musicians?|rapper|composer|conductor|pianist|guitarist|drummer|bassist|violinist|cellist|saxophonist|trumpeter|vocalist|record producer|operas?|symphon(y|ies)|concertos?|orchestras?|music|musical|concerts?|Grammy|hip[- ]hop|rock and roll|(rock|pop|boy|girl|punk|metal) band|jazz|Billboard|Beatles|MTV|Woodstock|Eurovision|phonograph|record label|DJ)\b/i,MUSIC_LC=/\b(songs?|albums?|single)\b/;
+const isMusic=t=>MUSIC_RE.test(t)||MUSIC_LC.test(t);
 let OTD=null;
-async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd:${mm}${dd}`;
+async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd2:${mm}${dd}`;
  const label=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});$('#otdTitle').textContent=`On this day in music: ${label}`;
  OTD=load(key,null);
  if(!OTD&&CAN_NET){try{const r=await pj(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`,{},15000);
-   const pick=arr=>{const seen=new Set();return (arr||[]).filter(e=>MUSIC_RE.test(e.text+' '+(e.pages||[]).map(p=>p.description||'').join(' '))).filter(e=>!seen.has(e.text)&&seen.add(e.text)).map(e=>{const pg=(e.pages||[]).find(p=>MUSIC_RE.test((p.description||'')+' '+(p.extract||'')))||(e.pages||[])[0]||{};return{y:e.year,t:e.text,img:pg.thumbnail?.source||'',url:pg.content_urls?.mobile?.page||pg.content_urls?.desktop?.page||''}}).sort((a,b)=>b.y-a.y)};
+   const pick=arr=>{const seen=new Set();return (arr||[]).filter(e=>isMusic(e.text)).filter(e=>!seen.has(e.text)&&seen.add(e.text)).map(e=>{const pg=(e.pages||[]).find(p=>isMusic((p.description||'')+' '+(p.extract||'')))||(e.pages||[])[0]||{};return{y:e.year,t:e.text,img:pg.thumbnail?.source||'',url:pg.content_urls?.mobile?.page||pg.content_urls?.desktop?.page||''}}).sort((a,b)=>b.y-a.y)};
    OTD={ev:pick([...(r.selected||[]),...(r.events||[])]),b:pick(r.births).slice(0,14),d:pick(r.deaths).slice(0,10)};
-   try{for(const k of Object.keys(localStorage))if(k.startsWith('otd:'))localStorage.removeItem(k)}catch(e){}save(key,OTD)}catch(e){OTD=null}}
+   try{for(const k of Object.keys(localStorage))if(k.startsWith('otd'))localStorage.removeItem(k)}catch(e){}save(key,OTD)}catch(e){OTD=null}}
  renderOTD();if(S.pane==='home')renderHub()}
 function otdItem(x){return `<a class="oi" href="${esc(x.url||'#')}" target="_blank" rel="noopener"><span class="y">${esc(x.y)}</span><span class="tx">${esc(x.t)}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</a>`}
 function renderOTD(){const el=$('#otd');if(!OTD){$('#otdSub').textContent=CAN_NET?"Couldn't reach the archives right now. Try again later.":'The archives open in the installed app.';el.innerHTML='';return}
