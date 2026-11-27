@@ -10,7 +10,7 @@ Thuy Ca ("water song") is a Metro-style music player for your own music: local f
    - `ThuyCa-macOS` → `.dmg` for Apple silicon (arm64) and Intel (x64)
    - `ThuyCa-Windows` → `.exe` installer
    - `ThuyCa-Android` → `ThuyCa.apk`
-4. To publish a proper GitHub Release with all three attached, push a tag: `git tag v1.0.0 && git push --tags`.
+4. Every push to main also publishes a GitHub Release (named after the version in package.json) with all three attached.
 
 ### First launch
 - **Mac:** the app isn't code-signed, so right-click it → **Open** → **Open**, or allow it in System Settings → Privacy & Security.
@@ -20,7 +20,7 @@ Thuy Ca ("water song") is a Metro-style music player for your own music: local f
 ## Updates
 - **Windows** downloads new versions in the background and asks you to restart.
 - **Mac and Android** check GitHub every few hours (or Sources → Check for updates) and show a bar with a Download button. On Android, open the downloaded APK and it installs over the old one, keeping your data.
-- To publish an update: push a new tag (`git tag v1.0.1 && git push --tags`). The workflow builds everything and creates the release the apps look for.
+- To publish an update: raise `version` in package.json (e.g. 1.0.1) and push to main. The workflow builds everything and creates the release the apps look for.
 - The repo must be **public** for the apps to see releases without a password. Nothing secret is in the code; your Plex and GitHub tokens stay on each device.
 
 ## Sync between Mac, PC and Android

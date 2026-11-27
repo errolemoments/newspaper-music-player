@@ -1,11 +1,12 @@
 name: Build Thuy Ca
 
-# Push a tag like v1.0.1 to build Mac, Windows and Android and publish them as a GitHub Release.
-# The installed apps check that release for updates.
+# Every push to main builds Mac, Windows and Android and publishes them as the GitHub Release
+# for the version in package.json. Bump that version to ship an update; the installed apps check this release.
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['README.md']
 
 permissions:
   contents: write
@@ -25,8 +26,7 @@ jobs:
         with: { node-version: 20 }
       - name: Stamp version
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="$(node -p "require('./package.json').version")"; fi
-          npm version "$V" --no-git-tag-version --allow-same-version
+          V="$(node -p "require('./package.json').version")"
           sed -i.bak "s/__APP_VERSION__/$V/g" www/index.html && rm www/index.html.bak
       - run: npm install
       - run: npx electron-builder --publish never
@@ -51,7 +51,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Stamp version
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="$(node -p "require('./package.json').version")"; fi
+          V="$(node -p "require('./package.json').version")"
           echo "V=$V" >> "$GITHUB_ENV"
           IFS=. read -r MA MI PA <<< "${V%%-*}"
           echo "CODE=$(( MA*10000 + MI*100 + PA ))" >> "$GITHUB_ENV"
@@ -72,14 +72,19 @@ jobs:
           path: ThuyCa.apk
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [desktop, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: echo "V=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.V }}
+          name: Thuy Ca ${{ env.V }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: out/*
           body: |
             **Android:** download ThuyCa.apk on your phone and open it.
