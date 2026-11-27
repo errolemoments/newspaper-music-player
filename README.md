@@ -52,7 +52,7 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 - **Quickplay:** Metro live tiles (now playing flips to show the song), plus recent, pinned and newly added albums
 - **Collection:** artists by album artist (compilations stay together), albums in release order, songs in disc and track order. Search ranks songs, artists and albums, ignores accents and handles typos
 - **Music facts:** a short "//transmission" card with a music fact pops up as you move between sections (turn off in sources)
-- **On this day in music:** what happened, who was born and who we remember in music history today (Wikipedia "On this day" feed), also on the front page
+- **On this day in music:** tap any story to read it inside the app, laid out like an article; what happened, who was born and who we remember in music history today (Wikipedia "On this day" feed), also on the front page
 - **Radio:** AM and FM stations by state with a tuning dial, saved stations and worldwide search (Radio Browser directory)
 - **Podcasts:** search every show and episode (Apple Podcasts directory), follow shows, resume where you left off, −15/+30 and playback speed
 - **Styles:** four newspaper styles: Broadsheet (default), Magazine, Tabloid and Market Edition, Meta Modern (default: cream poster, marbled planets, arched frame), Meta Night, Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources
@@ -72,3 +72,9 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 - Pull your Lightroom/Photo Mechanic picks straight into Darkroom
 - Party mode: guests add songs to the queue from their phones through a QR code
 - Export the fitter's set and photos together as a finished slideshow video
+
+## Accessibility
+- Skip-to-content link, a real page heading, labelled sections and the current section announced
+- Every song, station and episode row works with the keyboard (Tab, then Enter or Space) and is labelled for screen readers
+- Visible focus outlines, 44px touch targets, reduced-motion support, and status messages announced politely
+- The front page stacks into columns on any screen size, and the masthead folds away as you scroll on phones
