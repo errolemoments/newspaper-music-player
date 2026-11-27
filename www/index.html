@@ -214,20 +214,11 @@ body.np-on .mini{display:none}
 .barrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barrow em{font-style:normal;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .barrow i{grid-column:1/-1;height:4px;border-radius:0;background:var(--ac)}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:12px}
-.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:0}
 .fitsum{font-size:clamp(34px,6vw,52px);font-weight:200;line-height:1;margin:14px 0 4px;font-variant-numeric:tabular-nums}
 .switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .switch input{width:22px;height:22px;accent-color:var(--ac)}
 .status{padding:10px 14px;border-radius:0;background:var(--card2);border:1px solid var(--line);font-size:14px;margin-top:10px;overflow-wrap:anywhere}
 .status a{color:var(--ac2)}
-/* reveal mode */
-.reveal{position:fixed;inset:0;z-index:80;background:#000;display:none}
-.reveal.on{display:block}
-.reveal .ph{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;opacity:0;transition:opacity 1.4s}
-.reveal .ph.on{opacity:1}
-.reveal .cap{position:absolute;left:24px;bottom:calc(20px + var(--sb));font-size:14px;color:rgba(255,255,255,.7)}
-.reveal .x{position:absolute;right:16px;top:calc(var(--st) + 16px);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:24px}
 /* modal + toast */
 .modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px}
 .modal.on{display:grid}
@@ -576,22 +567,6 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
     </div>
   </section>
 
-  <section class="pane" id="pane-darkroom">
-    <p class="muted">Your photos behind your music. Reveal mode spreads a gallery across one song.</p>
-    <div class="row">
-      <label class="btn hot" for="photoIn">Load photos</label>
-      <input type="file" id="photoIn" accept="image/*" multiple hidden>
-      <label class="btn" for="photoDir">Load a folder</label>
-      <input type="file" id="photoDir" webkitdirectory multiple hidden>
-      <button class="btn" id="reveal">Start reveal mode</button>
-      <button class="btn" id="clearPh">Clear</button>
-    </div>
-    <label class="switch"><input type="checkbox" id="phBack" checked> Use as the now playing backdrop</label>
-    <label class="switch"><input type="checkbox" id="phPulse" checked> Pulse with the beat</label>
-    <div class="muted small" id="phCount">No photos loaded. Album art is used until you add some.</div>
-    <div class="thumbs" id="thumbs"></div>
-  </section>
-
   <section class="pane" id="pane-fitter">
     <p class="muted">Give it a length. It builds a set that ends on time.</p>
     <div class="cards">
@@ -680,7 +655,6 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
 </div>
 
 <div class="jump" id="jump"></div>
-<div class="reveal" id="revealBox"><div class="ph"></div><div class="ph"></div><div class="cap" id="revCap"></div><button class="x" id="revX" aria-label="Close">×</button></div>
 <div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle" style="margin-top:0"></h3><p class="small muted" id="mHint"></p><textarea id="mText"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="mCancel">Cancel</button><button class="btn hot" id="mSave">Save</button></div></div></div>
 <div class="updbar" id="updBar" hidden><span id="updText"></span><button class="btn slim hot" id="updGo">Update</button><button class="updx" id="updX" aria-label="Later">×</button></div>
 <button class="fact" id="fact" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg><span><span class="fn" id="factN"></span><span class="ft" id="factT" style="display:block"></span></span><span class="fx" id="factX" aria-hidden="true">×</span></button>
@@ -960,7 +934,7 @@ function setAccent(t){const r=document.documentElement.style;const put=(h,s=85,l
 function paintNow(){const t=S.cur;if(!t)return;const art=artOf(t);
  $('#npArt').src=art;$('#miniArt').src=art;$('#npCap').textContent=`Pictured: the cover of ${t.album?'“'+t.album+'”':'this single'} by ${t.aa||t.artist}.`;$('#npArtist').textContent=t.artist.toLowerCase();$('#npTitle').textContent=t.title;$('#npAlbum').textContent=t.album||' ';
  $('#giant').textContent=(t.artist+'  ').toLowerCase().repeat(3);$('#miniTitle').textContent=t.title;$('#miniSub').textContent=t.artist;$('#tDur').textContent=fmt(t.dur);
- setAccent(t);paintStory();paintCtl();paintQueue();if(!S.photos.length||!$('#phBack').checked)setBackdrop(art);if(S.pane==='collection')$$('#coll .song').forEach(r=>r.classList.toggle('cur',S.list[+r.dataset.i]?.id===t.id))}
+ setAccent(t);paintStory();paintCtl();paintQueue();setBackdrop(art);if(S.pane==='collection')$$('#coll .song').forEach(r=>r.classList.toggle('cur',S.list[+r.dataset.i]?.id===t.id))}
 function paintCtl(){const playing=!A.paused;$('#bPlay').innerHTML=playing?I.pause:I.play;$('#mPlay').innerHTML=playing?I.pause:I.play;
  $('#bShuf').innerHTML=I.shuf;$('#bShuf').classList.toggle('on',S.shuffle);$('#bRep').innerHTML=S.repeat===2?I.rep1:I.rep;$('#bRep').classList.toggle('on',S.repeat>0);
  const lv=S.cur&&S.loved[S.cur.id];$('#bLove').innerHTML=lv?I.heartF:I.heart;$('#bLove').classList.toggle('on',!!lv);if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'}
@@ -995,7 +969,7 @@ function copy(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(txt):P
   avg=avg*.97+bass*.03;const now=performance.now();
   if(S.pane!=='now')return;
   if(playing&&bass>avg*1.18&&bass>.42&&now-lastRing>520&&!matchMedia('(prefers-reduced-motion:reduce)').matches){lastRing=now;ring()}
-  if($('#phPulse').checked)$('#npArt').style.transform=`scale(${1+bass*.02})`;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#npArt').style.transform=`scale(${1+bass*.02})`;
   const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const n=hist.length;
   for(let i=0;i<n;i++){const target=!playing?0:real?fbin[Math.floor(i*fbin.length/n*.75)]/255:Math.max(0,bass*(.55+.45*Math.sin(i*.42+fake*3))*(1-i/n*.5));hist[i]+=(target-hist[i])*.18}
@@ -1042,17 +1016,6 @@ $('#djArtists').onclick=e=>{const b=e.target.closest('[data-dja]');if(!b)return;
 $('#djNow').onclick=()=>S.cur?startDJ({seed:S.cur}):toast('Play something first, or try surprise me');
 $('#djSurprise').onclick=()=>S.tracks.length&&startDJ({tracks:S.tracks});
 $('#djLoved').onclick=()=>{const L=S.tracks.filter(t=>S.loved[t.id]);if(L.length<2)return toast('Love a few more songs first');startDJ({tracks:L,pool:L})};
-
-/* ---------- darkroom ---------- */
-function addPhotos(fl){const ims=[...fl].filter(f=>/^image\//.test(f.type));if(!ims.length)return toast('No images found');for(const f of ims)S.photos.push({url:URL.createObjectURL(f),name:f.name});
- $('#phCount').textContent=`${S.photos.length} photos loaded. They stay for this session only.`;$('#thumbs').innerHTML=S.photos.slice(0,120).map(p=>`<img src="${esc(p.url)}" alt="" loading="lazy">`).join('');toast(`${ims.length} photos ready`)}
-$('#photoIn').onchange=e=>{addPhotos(e.target.files);e.target.value=''};$('#photoDir').onchange=e=>{addPhotos(e.target.files);e.target.value=''};
-$('#clearPh').onclick=()=>{S.photos.forEach(p=>URL.revokeObjectURL(p.url));S.photos=[];$('#thumbs').innerHTML='';$('#phCount').textContent='No photos loaded. Album art is used until you add some.';if(S.cur)setBackdrop(artOf(S.cur))};
-let phI=0;setInterval(()=>{if(S.photos.length&&$('#phBack').checked&&S.pane==='now'&&!A.paused){phI=(phI+1)%S.photos.length;setBackdrop(S.photos[phI].url)}},12000);
-let revT=null,revI=0,revL=0;function revShow(){const p=S.photos[revI%S.photos.length],L=$$('#revealBox .ph');revL^=1;L[revL].style.backgroundImage=`url("${p.url}")`;L[revL].classList.add('on');L[revL^1].classList.remove('on');$('#revCap').textContent=`${revI%S.photos.length+1} / ${S.photos.length}${S.cur?' · '+S.cur.title:''}`;revI++}
-$('#reveal').onclick=()=>{if(!S.photos.length)return toast('Load photos first');if(!S.cur&&S.tracks.length)playList(S.tracks,0);const d=(S.cur?.dur||A.duration||60)-(A.currentTime||0);const step=Math.max(3,d/S.photos.length)*1000;
- revI=0;$('#revealBox').classList.add('on');try{$('#revealBox').requestFullscreen?.().catch(()=>{})}catch(e){}revShow();clearInterval(revT);revT=setInterval(()=>{if(revI>=S.photos.length){clearInterval(revT);return}revShow()},step)};
-$('#revX').onclick=()=>{clearInterval(revT);$('#revealBox').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
 
 /* ---------- fitter ---------- */
 $('#fFrom').onchange=e=>$('#fQ').style.display=e.target.value==='q'?'block':'none';
@@ -1132,7 +1095,7 @@ $('#hub').onclick=e=>{const ho=e.target.closest('[data-hotd]');if(ho){openArticl
 $('#hub').addEventListener('scroll',()=>{if(S.pack?.startsWith('meta'))return;$('#hubWord').style.transform=`translateX(${-$('#hub').scrollLeft*.35}px)`},{passive:true});
 
 /* ---------- pivots + navigation ---------- */
-const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['dj','smart dj'],['darkroom','darkroom'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
+const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
 $('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join('');
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
@@ -1145,7 +1108,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
  if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowRight'&&e.shiftKey)next();else if(e.key==='ArrowLeft'&&e.shiftKey)prev();
  else if(e.key==='ArrowRight'){A.currentTime=Math.min((A.duration||0),A.currentTime+10)}else if(e.key==='ArrowLeft'){A.currentTime=Math.max(0,A.currentTime-10)}
  else if(e.key==='ArrowUp'){e.preventDefault();S.vol=Math.min(1,S.vol+.05);applyVol();toast('Volume '+Math.round(S.vol*100))}else if(e.key==='ArrowDown'){e.preventDefault();S.vol=Math.max(0,S.vol-.05);applyVol();toast('Volume '+Math.round(S.vol*100))}
- else if(e.key==='l')toggleLove(S.cur);else if(e.key==='n')$('#bStory').click();else if(e.key==='Escape'){$('#jump').classList.remove('on');$('#revX').click()}
+ else if(e.key==='l')toggleLove(S.cur);else if(e.key==='n')$('#bStory').click();else if(e.key==='Escape'){$('#jump').classList.remove('on')}
  else if(/^[1-9]$/.test(e.key)&&PIV[+e.key-1])go(PIV[+e.key-1][0])});
 
 /* ---------- sync (private GitHub gist) ---------- */
