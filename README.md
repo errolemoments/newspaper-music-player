@@ -78,3 +78,9 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 - Every song, station and episode row works with the keyboard (Tab, then Enter or Space) and is labelled for screen readers
 - Visible focus outlines, 44px touch targets, reduced-motion support, and status messages announced politely
 - The front page stacks into columns on any screen size, and the masthead folds away as you scroll on phones
+
+## About
+
+The app has an **About** page with what's in each edition, privacy, credits and the version.
+
+Made by the editor, **ERROLE** · [errole.com](https://errole.com)
