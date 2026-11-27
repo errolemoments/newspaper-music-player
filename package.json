@@ -1,7 +1,7 @@
 {
   "name": "thuy-ca",
   "productName": "Thuy Ca",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Thuy Ca (\"water song\"): a Metro-style music player for local files and Plex",
   "main": "electron/main.js",
   "author": "Errol E",

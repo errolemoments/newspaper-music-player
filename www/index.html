@@ -385,8 +385,9 @@ body.np-on .mini{display:none}
         <label class="switch"><input type="checkbox" id="demoOn" checked> Show the built-in demo songs</label>
         <p class="note">The demo songs are composed live by the app, so there is something to play before you connect anything.</p>
         <h3>Sync</h3>
-        <p class="note">Keeps your loves, liner notes, pins, history and play counts the same on your Mac, PC and Android, through a private gist on your GitHub account. Plex loves and plays also sync through Plex.</p>
-        <div class="row"><button class="btn hot slim" id="syncOn">Turn on sync</button><button class="btn slim" id="syncNow">Sync now</button><button class="btn slim" id="syncOff">Turn off</button></div>
+        <p class="note">Sign in with the same Google account on each device and your loves, liner notes, pins, history and play counts stay the same everywhere. They're kept in a hidden Thuy Ca folder in your Google Drive that only this app can see. Plex loves and plays also sync through Plex.</p>
+        <div class="row"><button class="btn hot slim" id="gIn">Sign in with Google</button><button class="btn slim" id="syncNow">Sync now</button><button class="btn slim" id="syncOff">Sign out</button></div>
+        <button class="back small" id="syncOn" style="min-height:36px">Use a GitHub token instead</button>
         <div class="status" id="syncMsg">Sync is off.</div>
         <h3>Updates</h3>
         <div class="status" id="updMsg"></div>
@@ -826,18 +827,44 @@ function mergeRemote(r){if(!r||typeof r!=='object')return;const rm=r.meta||{love
 const gh=(path,opt={})=>pj('https://api.github.com'+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+S.sync.token,...(opt.body?{'Content-Type':'application/json'}:{})}},20000);
 async function findGist(){for(let pg=1;pg<=5;pg++){const L=await gh(`/gists?per_page=100&page=${pg}`);const g=L.find(x=>x.files&&x.files[GF]);if(g)return g.id;if(L.length<100)break}
  const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Thuy Ca sync (managed by the app)',public:false,files:{[GF]:{content:JSON.stringify(payload())}}})});return g.id}
-async function syncNow(manual){if(!S.sync?.token){if(manual)toast('Turn on sync first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;syncing=true;smsg('Syncing…');
- try{if(!S.sync.gist){S.sync.gist=await findGist();save('pv.sync',S.sync)}const g=await gh('/gists/'+S.sync.gist),f=g.files[GF];let txt=f?.content||'{}';
-  if(f?.truncated)txt=await (await fetch(f.raw_url)).text();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());
-  if(out!==txt)await gh('/gists/'+S.sync.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:out}}})});S.sync.last=Date.now();save('pv.sync',S.sync);
-  smsg(`Synced ${new Date(S.sync.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${Object.keys(S.dstats).length} device${Object.keys(S.dstats).length===1?'':'s'}`);if(manual)toast('Synced')}
- catch(e){if(/404/.test(e.message)){S.sync.gist=null;save('pv.sync',S.sync)}smsg(/401/.test(e.message)?'GitHub refused the token. Turn sync off and on with a new token.':`Sync didn't finish (${e.message}). It will try again.`)}finally{syncing=false}}
-function queueSync(){if(!S.sync?.token)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
-$('#syncOn').onclick=()=>openModal('Turn on sync','',S.sync?.token||'',v=>{v=v.trim();if(!/^(ghp_|github_pat_)/.test(v))return toast('That does not look like a GitHub token');S.sync={token:v,gist:null};save('pv.sync',S.sync);syncNow(true)},
+async function ghRead(){if(!S.sync.gist){S.sync.gist=await findGist();save('pv.sync',S.sync)}const g=await gh('/gists/'+S.sync.gist),f=g.files[GF];let txt=f?.content||'{}';if(f?.truncated)txt=await (await fetch(f.raw_url)).text();return txt}
+async function ghWrite(out){await gh('/gists/'+S.sync.gist,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:out}}})})}
+
+/* Google: a private file in the app's hidden Drive folder */
+const GOOGLE_CLIENT='1038809909298-93k86bgq0ign43uj22qpuq9q9o0uejdu.apps.googleusercontent.com';
+const GSCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
+let gTok=null,gExp=0,needTap=false;
+function loadGIS(){if(window.google?.accounts?.oauth2)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Google sign-in could not load'));document.head.appendChild(s)})}
+function gToken(prompt){return loadGIS().then(()=>new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT,scope:GSCOPE,login_hint:S.sync?.email||undefined,
+ callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));gTok=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-120)*1000;res(gTok)},error_callback:e=>rej(new Error(e?.type==='popup_closed'?'the Google window was closed':e?.type||'cancelled'))});c.requestAccessToken({prompt})}))}
+const gauth=()=>({Authorization:'Bearer '+gTok});
+async function gjson(url,opt={}){const r=await fetch(url,{...opt,headers:{...gauth(),...(opt.headers||{})}});if(!r.ok)throw new Error('HTTP '+r.status);return r.status===204?null:r.json()}
+async function gRead(){if(!S.sync.fileId){const L=await gjson(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q=${encodeURIComponent(`name='${GF}'`)}`);S.sync.fileId=L.files?.[0]?.id||null;save('pv.sync',S.sync)}
+ if(!S.sync.fileId)return '{}';const r=await fetch(`https://www.googleapis.com/drive/v3/files/${S.sync.fileId}?alt=media`,{headers:gauth()});if(r.status===404){S.sync.fileId=null;return '{}'}if(!r.ok)throw new Error('HTTP '+r.status);return (await r.text())||'{}'}
+async function gWrite(out){if(S.sync.fileId){const r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${S.sync.fileId}?uploadType=media`,{method:'PATCH',headers:{...gauth(),'Content-Type':'application/json'},body:out});if(!r.ok)throw new Error('HTTP '+r.status);return}
+ const B='thuyca'+Date.now(),body=`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GF,parents:['appDataFolder']})}\r\n--${B}\r\nContent-Type: application/json\r\n\r\n${out}\r\n--${B}--`;
+ const j=await gjson('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${B}`},body});S.sync.fileId=j.id;save('pv.sync',S.sync)}
+const isG=()=>S.sync?.type==='google';
+
+async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;
+ if(isG()&&(!gTok||Date.now()>gExp)){needTap=true;smsg(`Signed in as ${S.sync.email}. Tap anywhere to sync.`);return}
+ syncing=true;smsg('Syncing…');
+ try{const txt=isG()?await gRead():await ghRead();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());if(out!==txt)await (isG()?gWrite(out):ghWrite(out));
+  S.sync.last=Date.now();save('pv.sync',S.sync);const n=Object.keys(S.dstats).length;
+  smsg(`${isG()?S.sync.email+' · ':''}synced ${new Date(S.sync.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${n} device${n===1?'':'s'}`);if(manual)toast('Synced')}
+ catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}if(/401/.test(e.message)&&isG()){gTok=null;needTap=true}
+  smsg(/401/.test(e.message)?(isG()?'Google sign-in expired. Tap anywhere to reconnect.':'GitHub refused the token. Turn sync off and on with a new token.'):`Sync didn't finish (${e.message}). It will try again.`)}finally{syncing=false}}
+function queueSync(){if(!S.sync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
+document.addEventListener('pointerdown',()=>{if(!needTap||!isG()||!window.google?.accounts)return;needTap=false;gToken('').then(()=>syncNow()).catch(e=>smsg(`Couldn't reconnect to Google (${e.message}). Tap Sync now to try again.`))},true);
+$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in the Thuy Ca web app at errolemoments.github.io/thuy-ca. Install it from Chrome or Edge on this device too, or use a GitHub token here.');return}
+ smsg('Opening Google…');gToken('select_account').then(async()=>{const u=await gjson('https://www.googleapis.com/oauth2/v3/userinfo');S.sync={type:'google',email:u.email,fileId:null};save('pv.sync',S.sync);syncNow(true)})
+  .catch(e=>smsg(`Google sign-in didn't finish (${e.message}).`))};
+$('#syncNow').onclick=()=>{if(isG()&&(!gTok||Date.now()>gExp)){needTap=false;gToken('').then(()=>syncNow(true)).catch(e=>smsg(`Couldn't reach Google (${e.message}).`));return}syncNow(true)};
+$('#syncOn').onclick=()=>openModal('Turn on sync','',S.sync?.token||'',v=>{v=v.trim();if(!/^(ghp_|github_pat_)/.test(v))return toast('That does not look like a GitHub token');S.sync={type:'github',token:v,gist:null};save('pv.sync',S.sync);syncNow(true)},
  'Create a GitHub token that can only use gists, then paste it here. Use a token from the same GitHub account on every device. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Thuy%20Ca%20sync" target="_blank" rel="noopener">Create the token on GitHub</a>');
-$('#syncNow').onclick=()=>syncNow(true);
-$('#syncOff').onclick=()=>{S.sync=null;save('pv.sync',null);smsg('Sync is off. Your data stays on this device.')};
-if(S.sync?.token){smsg(S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
+$('#syncOff').onclick=()=>{if(isG()&&gTok&&window.google?.accounts)try{google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;S.sync=null;save('pv.sync',null);smsg('Signed out. Your data stays on this device.')};
+if(IS_PWA)loadGIS().catch(()=>{});
+if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}. Tap anywhere to sync.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
 
 /* ---------- updates ---------- */
 const BR=window.thuyca||null,PLAT=BR?.platform||(window.Capacitor||/ThuyCaApp/.test(navigator.userAgent)?'android':IS_PWA?'pwa':'web');

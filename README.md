@@ -27,7 +27,7 @@ Open **https://errolemoments.github.io/thuy-ca/** in Chrome, then tap **Install*
 - The repo must be **public** for the apps to see releases without a password. Nothing secret is in the code; your Plex and GitHub tokens stay on each device.
 
 ## Sync between Mac, PC and Android
-Sources → **Turn on sync**, then paste a GitHub token that can only use gists ("Create the token on GitHub" fills in the right setting). Do this once on each device with a token from the same GitHub account.
+Sources → **Sign in with Google** in the web app on each device, with the same Google account. Data lives in a hidden app folder in your Google Drive. (The Mac and Windows installers use a GitHub token instead, under "Use a GitHub token instead".)
 Loves, liner notes, pins, listening history, play counts and accent colour sync through one private gist named `thuyca-sync.json`. The newest change wins, and play counts add up across devices. Plex loves (as 5-star ratings) and plays also sync through your Plex server.
 
 ## Android signing
