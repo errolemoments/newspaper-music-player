@@ -1327,27 +1327,33 @@ if(load('pv.updAuto',true)&&PLAT!=='web'&&PLAT!=='pwa'){if(Date.now()-load('pv.u
 /* ---------- on this day in music (Wikipedia) ---------- */
 const MUSIC_RE=/\b(singer|songwriter|musicians?|rapper|composer|conductor|pianist|guitarist|drummer|bassist|violinist|cellist|saxophonist|trumpeter|vocalist|record producer|operas?|symphon(y|ies)|concertos?|orchestras?|music|musical|concerts?|Grammy|hip[- ]hop|rock and roll|(rock|pop|boy|girl|punk|metal) band|jazz|Billboard|Beatles|MTV|Woodstock|Eurovision|phonograph|record label|DJ)\b/i,MUSIC_LC=/\b(songs?|albums?|single)\b/;
 /* radio, podcasts and other audio broadcasting */
-const AIR_RE=/\b(radio|broadcast(s|ing|er|ers)?|podcast(s|er|ers|ing)?|BBC|NPR|disc jockey|wireless telegraph\w*|Marconi|gramophone|audiobooks?|talk show|SiriusXM|announcer|newsreader|newscaster|airwaves|shortwave|Voice of America|Radio Free Europe|War of the Worlds)\b/i,AIR_NOT=/\bradio(active|activity|isotope|logy|graph|metric|therapy)|radio (telescope|astronom|wave|carbon|source)|radiation/i;
-const isAir=t=>AIR_RE.test(t)&&!AIR_NOT.test(t);
+const AIR_RE=/\b(radio|broadcast(s|ing|er|ers)?|podcast(s|er|ers|ing)?|BBC|NPR|disc jockey|sportscaster|radio host|wireless telegraph\w*|Marconi|gramophone|audiobooks?|talk show|SiriusXM|announcer|newsreader|newscaster|airwaves|shortwave|Voice of America|Radio Free Europe|War of the Worlds)\b/i,AIR_NOT=/\bradio(active|activity|isotope|logy|graph|metric|therapy)|radio (telescope|astronom|wave|carbon|source)|radiation/i;
+const isAir=t=>AIR_RE.test(t)&&!AIR_NOT.test(t)&&!(/\b(television|TV|televised)\b/i.test(t)&&!/\b(radio|podcast)/i.test(t));
 const isMusic=t=>MUSIC_RE.test(t)||MUSIC_LC.test(t)||isAir(t);
 const otdCat=t=>isAir(t)?'air':'music';
 let OTD=null;
-async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd4:${mm}${dd}`;
+async function loadOTD(){const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),key=`otd5:${mm}${dd}`;
  const label=d.toLocaleDateString(undefined,{month:'long',day:'numeric'});$('#otdTitle').textContent=`On this day in music and radio: ${label}`;
  OTD=load(key,null);
  if(!OTD&&CAN_NET){try{const r=await pj(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`,{},15000);
    const pick=arr=>{const seen=new Set();return (arr||[]).filter(e=>isMusic(e.text)).filter(e=>!seen.has(e.text)&&seen.add(e.text)).map(e=>{const pg=(e.pages||[]).find(p=>isMusic((p.description||'')+' '+(p.extract||'')))||(e.pages||[])[0]||{};return{y:e.year,t:e.text,c:otdCat(e.text+' '+(pg.description||'')),img:pg.thumbnail?.source||'',url:pg.content_urls?.desktop?.page||pg.content_urls?.mobile?.page||'',title:pg.titles?.canonical||pg.title||''}}).sort((a,b)=>b.y-a.y)};
-   OTD={ev:pick([...(r.selected||[]),...(r.events||[])]),b:pick(r.births).slice(0,14),d:pick(r.deaths).slice(0,10)};
+   const keep=(L,n)=>[...L.filter(x=>x.c==='air'),...L.filter(x=>x.c!=='air')].slice(0,n).sort((a,b)=>b.y-a.y);
+   OTD={ev:pick([...(r.selected||[]),...(r.events||[])]),b:keep(pick(r.births),16),d:keep(pick(r.deaths),12),wk:[]};
+   /* radio and podcast stories are rarer, so also gather them from the three days either side */
+   try{const days=[-3,-2,-1,1,2,3].map(k=>{const x=new Date(d);x.setDate(d.getDate()+k);return x});
+    const lists=await Promise.all(days.map(x=>pj(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${String(x.getMonth()+1).padStart(2,'0')}/${String(x.getDate()).padStart(2,'0')}`,{},15000)
+     .then(rr=>pick([...(rr.selected||[]),...(rr.events||[]),...(rr.births||[]),...(rr.deaths||[])]).filter(e=>e.c==='air').map(e=>({...e,on:x.toLocaleDateString(undefined,{month:'short',day:'numeric'})}))).catch(()=>[])));
+    const seen=new Set();OTD.wk=lists.flat().filter(e=>!seen.has(e.t)&&seen.add(e.t)).slice(0,24)}catch(e){}
    try{for(const k of Object.keys(localStorage))if(k.startsWith('otd'))localStorage.removeItem(k)}catch(e){}save(key,OTD)}catch(e){OTD=null}}
  renderOTD();if(S.pane==='home')renderHub()}
 let otdFlat=[],ART=null;
-function otdItem(x){const i=otdFlat.push(x)-1;return `<button class="oi" data-otd="${i}"><span class="y">${esc(x.y)}</span><span class="tx">${x.c==='air'?'<span class="otag">Radio &amp; podcasts</span>':''}${esc(x.t)}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</button>`}
+function otdItem(x){const i=otdFlat.push(x)-1;return `<button class="oi" data-otd="${i}"><span class="y">${esc(x.y)}${x.on?`<br><small>${esc(x.on)}</small>`:''}</span><span class="tx">${x.c==='air'?'<span class="otag">Radio &amp; podcasts</span>':''}${esc(x.t)}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}</button>`}
 function renderOTD(){const el=$('#otd');if(ART)return renderArticle();$('#otdTitle').hidden=false;$('#otdSub').hidden=false;
  if(!OTD){$('#otdSub').textContent=CAN_NET?"Couldn't reach the archives right now. Try again later.":'The archives open in the installed app.';el.innerHTML='';return}
  const f=x=>otdF==='all'||(x.c||'music')===otdF,ev=OTD.ev.filter(f),b=OTD.b.filter(f),d=OTD.d.filter(f),n=ev.length+b.length+d.length;
- $('#otdSub').textContent=n?`${n} ${otdF==='air'?'stories from radio and podcast history':otdF==='music'?'stories from music history':'stories from music, radio and podcast history'}. Tap one to read it.`:otdF==='air'?'A quiet day for radio and podcasts. Try All.':'A quiet day in the archives.';otdFlat=[];
+ $('#otdSub').textContent=n||(otdF==='air'&&OTD.wk?.length)?`${n||'No'} ${otdF==='air'?'stories from radio and podcast history':otdF==='music'?'stories from music history':'stories from music, radio and podcast history'}. Tap one to read it.`:otdF==='air'?'A quiet day for radio and podcasts. Try All.':'A quiet day in the archives.';otdFlat=[];
  el.className='otd';el.innerHTML=`<div class="chips" role="group" aria-label="Show stories about" style="margin:0 0 10px">${[['all','All'],['music','Music'],['air','Radio & podcasts']].map(([k,l])=>`<button class="chip" data-otdf="${k}" aria-pressed="${k===otdF}">${esc(l)}</button>`).join('')}</div>`
-  +[['What happened',ev],['Born today',b],['Remembered today',d]].filter(x=>x[1].length).map(([h,L])=>`<section aria-label="${h}"><h3>${h}</h3>${L.map(otdItem).join('')}</section>`).join('')}
+  +[['What happened',ev],['Born today',b],['Remembered today',d],...(otdF==='air'?[['Also this week in radio and podcasts',OTD.wk||[]]]:[])].filter(x=>x[1].length).map(([h,L])=>`<section aria-label="${h}"><h3>${h}</h3>${L.map(otdItem).join('')}</section>`).join('')}
 let otdF=load('pv.otdF','all');document.addEventListener('click',e=>{const b=e.target.closest?.('[data-otdf]');if(b){otdF=b.dataset.otdf;save('pv.otdF',otdF);renderOTD()}});
 function openArticle(x){ART=x;if(S.pane!=='today')go('today');else renderArticle();window.scrollTo(0,0)}
 async function renderArticle(){const x=ART,el=$('#otd');$('#otdTitle').hidden=true;$('#otdSub').hidden=true;el.className='article';
