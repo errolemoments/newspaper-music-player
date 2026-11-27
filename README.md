@@ -51,9 +51,11 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 ## What's inside
 - **Quickplay:** Metro live tiles (now playing flips to show the song), plus recent, pinned and newly added albums
 - **Collection:** artists by album artist (compilations stay together), albums in release order, songs in disc and track order. Search ranks songs, artists and albums, ignores accents and handles typos
-- **Music facts:** a short "//transmission" card with a music fact pops up as you move between sections (turn off in sources)
+- **Music facts:** a "From the archives" box on the front page and under Up Next (no pop-ups; turn off in Sources)
 - **On this day in music:** tap any story to read it inside the app, laid out like an article; what happened, who was born and who we remember in music history today (Wikipedia "On this day" feed), also on the front page
 - **Radio:** AM and FM stations by state with a tuning dial, saved stations and worldwide search (Radio Browser directory)
+- **Mixes:** endless free mixes by mood and genre, built from Creative Commons albums that netlabels share on the Internet Archive, plus curated ad-free stations (SomaFM)
+- **First-run tour:** a short guided tour of each section (replay it from Sources)
 - **Podcasts:** search every show and episode (Apple Podcasts directory), follow shows, resume where you left off, −15/+30 and playback speed
 - **Styles:** four newspaper styles: Broadsheet (default), Magazine, Tabloid and Market Edition, Meta Modern (default: cream poster, marbled planets, arched frame), Meta Night, Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources
 - **Now playing:** giant drifting artist name, visualizer, accent colour taken from the album art, a squircle touch pad (swipe = skip, slide up/down = volume, tap = play/pause, hold = love)

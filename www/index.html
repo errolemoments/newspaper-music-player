@@ -268,6 +268,27 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 .ctl .podc[hidden]{display:none}
 @media(max-width:600px){.phero{grid-template-columns:minmax(0,1fr)}.phero img{width:min(100%,220px)}}
 
+
+/* ---------- mixes ---------- */
+.mixgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:12px 0 26px}
+.mix{min-height:120px;padding:14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.mix b{font:900 24px/1.05 var(--hfont)}.mix small{color:var(--mute);font-size:14px;line-height:1.35}
+.mix.on,.mix:hover{background:var(--ink);color:var(--bg)}.mix.on small,.mix:hover small{color:var(--line)}
+.mix[aria-busy=true] b::after{content:" · mixing…";font:italic 14px var(--hfont)}
+.npfact{border-top:3px double var(--ink);margin-top:18px;padding-top:10px;font:italic 16px/1.45 var(--hfont);color:var(--soft);max-width:70ch}
+.npfact b{font:600 12px/1 var(--sans,inherit);font-style:normal;text-transform:uppercase;letter-spacing:.14em;color:var(--red,var(--ac));display:block;margin-bottom:6px}
+.hfact{font:italic 18px/1.45 var(--hfont);margin:0 0 10px}
+/* ---------- first-run tour ---------- */
+.tour{position:fixed;inset:0;z-index:150;display:none}
+.tour.on{display:block}
+.tour .spot{position:fixed;border:3px solid var(--red,var(--ac));box-shadow:0 0 0 9999px rgba(10,9,8,.62);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tour .spot.none{left:50%!important;top:40%!important;width:0!important;height:0!important;border:0}
+.tour .tcard{position:fixed;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--ink);outline:3px double var(--ink);outline-offset:3px;padding:18px;transition:top .35s,left .35s}
+.tour .tcard .kick{font:600 12px/1 var(--sans,inherit);text-transform:uppercase;letter-spacing:.14em;color:var(--red,var(--ac))}
+.tour .tcard h2{font:900 26px/1.1 var(--hfont);margin:8px 0}
+.tour .tcard p{margin:0 0 14px;color:var(--soft)}
+.tour .tcard .row{justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.tour .spot,.tour .tcard{transition:none}}
 /* ---------- in-app stories ---------- */
 .article{max-width:980px}
 .article .kicker{font:600 12px/1 var(--sans,inherit);text-transform:uppercase;letter-spacing:.16em;color:var(--red,var(--ac));margin-top:10px}
@@ -472,6 +493,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
     <div class="hub" id="hub">
       <div><h3>play</h3><div id="hPlay"></div></div>
       <div><h3>on this day</h3><div id="hOTD"></div></div>
+      <div><h3>from the archives</h3><div id="hFact"></div></div>
       <div><h3>recent</h3><div id="hRecent"></div></div>
       <div><h3>pins</h3><div id="hPins"></div></div>
       <div><h3>new</h3><div id="hNew"></div></div>
@@ -523,7 +545,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         </div>
       </div>
     </div>
-    <div class="upnext"><h3>up next</h3><div id="upnext"></div></div>
+    <div class="upnext"><h3>up next</h3><div id="upnext"></div><p class="npfact" id="npFact" aria-live="off"></p></div>
   </section>
 
   <section class="pane" id="pane-today">
@@ -545,6 +567,15 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
     <input class="search" type="search" id="pQ" placeholder="Search every podcast: shows and episodes" aria-label="Search podcasts">
     <div id="pods"></div>
     <p class="note">Searches the Apple Podcasts directory, which lists nearly every public podcast. Episodes stream straight from each show.</p>
+  </section>
+
+  <section class="pane" id="pane-mixes">
+    <h2>Free mixes</h2>
+    <p class="muted">Endless mixes built from free, legal music: thousands of albums that independent artists and netlabels share on the Internet Archive under Creative Commons licences. Every mix is different.</p>
+    <div class="mixgrid" id="mixgrid"></div>
+    <h3>Curated free stations</h3>
+    <p class="muted small">Hand-picked, listener-supported stations with no ads.</p>
+    <div id="curated"></div>
   </section>
 
   <section class="pane" id="pane-dj">
@@ -632,8 +663,10 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <div class="row" style="margin-top:10px"><button class="btn slim" id="updCheck">Check for updates</button></div>
         <label class="switch"><input type="checkbox" id="updAuto"> Check automatically</label>
         <h3>Playback</h3>
-        <label class="switch"><input type="checkbox" id="factsOn"> Music facts as you move around</label>
+        <label class="switch"><input type="checkbox" id="factsOn"> Show music facts in the paper</label>
         <label class="switch"><input type="checkbox" id="keepGo"> Keep playing when the queue ends (rest of the artist, then Smart DJ)</label>
+        <h3>Tour</h3>
+        <button class="btn slim" id="tourAgain">Take the tour again</button>
         <h3>Theme pack</h3>
         <div class="packs" id="packs"></div>
         <h3>Accent colour</h3>
@@ -658,6 +691,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
 <div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle" style="margin-top:0"></h3><p class="small muted" id="mHint"></p><textarea id="mText"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="mCancel">Cancel</button><button class="btn hot" id="mSave">Save</button></div></div></div>
 <div class="updbar" id="updBar" hidden><span id="updText"></span><button class="btn slim hot" id="updGo">Update</button><button class="updx" id="updX" aria-label="Later">×</button></div>
 <button class="fact" id="fact" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg><span><span class="fn" id="factN"></span><span class="ft" id="factT" style="display:block"></span></span><span class="fx" id="factX" aria-hidden="true">×</span></button>
+<div class="tour" id="tour"><div class="spot" id="tourSpot"></div><div class="tcard" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourH" aria-describedby="tourP"><div class="kick" id="tourKick"></div><h2 id="tourH"></h2><p id="tourP"></p><div class="row"><button class="btn slim" id="tourSkip">Skip tour</button><span class="row"><button class="btn slim" id="tourBack">Back</button><button class="btn slim hot" id="tourNext">Next</button></span></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -881,11 +915,11 @@ $('#jump').onclick=e=>{const b=e.target.closest('[data-j]');$('#jump').classList
 const aL=new Audio(),aR=new Audio();aL.preload=aR.preload='auto';let A=aL,ctx=null,an=null,fbin=null,tok=0;
 function ensureCtx(){if(ctx){if(ctx.state==='suspended')ctx.resume();return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination)}catch(e){ctx=null}}
 const applyVol=()=>{aL.volume=aR.volume=Math.max(0,Math.min(1,S.vol*S.fade))};applyVol();
-function playList(list,i){if(!list?.length)return;S.dj=null;S.queue=list.slice();S.qi=Math.max(0,i);playAt(S.qi)}
+function playList(list,i){if(!list?.length)return;S.dj=null;S.mixKey=null;S.queue=list.slice();S.qi=Math.max(0,i);playAt(S.qi)}
 function prepSrc(t){if(t.src)return t.src;if(t.kind==='local'){t.src=URL.createObjectURL(t.file);return t.src}return null}
 function prepNext(){const n=S.queue[S.qi+1];if(n&&n.kind==='demo'&&!n.src&&!n.rendering){n.rendering=1;renderDemo(n.gen).then(u=>{n.src=u}).catch(()=>{}).finally(()=>{n.rendering=0})}}
 async function playAt(i){const t=S.queue[i];if(!t)return;S.qi=i;ensureCtx();const my=++tok;S.cur=t;S.counted=false;S.scrobbled=false;S.lastT=0;S.want=true;
- const el=['plex','radio','podcast'].includes(t.kind)?aR:aL;if(A!==el)A.pause();A=el;let src=prepSrc(t);
+ const el=['plex','radio','podcast','mix'].includes(t.kind)?aR:aL;if(A!==el)A.pause();A=el;let src=prepSrc(t);
  if(!src){paintNow();$('#npAlbum').textContent='Composing…';try{src=t.src=await renderDemo(t.gen)}catch(e){toast('This song could not be prepared');return}if(my!==tok)return}
  // start playback before any other work, so phones allow it to continue on its own in the background
  if(t.kind==='podcast'){const pp=S.podPos[t.id];if(pp&&!pp.done&&pp.p>20)el.addEventListener('loadedmetadata',()=>{if(S.cur===t&&pp.p<(el.duration||1e9)-20)el.currentTime=pp.p},{once:true})}
@@ -897,9 +931,9 @@ function continuation(){const t=S.cur;if(!t)return[];const inQ=new Set(S.queue.m
  // everything has already played: start a fresh shuffled round
  return S.tracks.filter(x=>x.id!==t.id).sort(()=>Math.random()-.5).slice(0,25)}
 function toggle(){if(!S.cur){const L=S.tracks;if(L.length)playList(L,0);return}ensureCtx();if(A.paused){S.want=true;A.play().catch(()=>{})}else{S.want=false;A.pause()}}
-function next(auto){if(!S.queue.length)return;if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
+function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-4)extendMix();if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
  if(S.dj&&S.qi>=S.queue.length-3)S.queue.push(...djPick(S.cur,12));
- let n=S.shuffle&&!S.dj?Math.floor(Math.random()*S.queue.length):S.qi+1;if(n>=S.queue.length){if(S.repeat===1)n=0;else if(load('pv.keepgo',true)&&!['radio','podcast'].includes(S.cur?.kind)){const more=continuation();if(!more.length){S.want=false;A.pause();return}S.queue.push(...more);toast('Keeps playing: '+(more[0].aa===S.cur?.aa?'more from '+more[0].aa:'Smart DJ picks'))}else{S.want=false;A.pause();return}}playAt(n)}
+ let n=S.shuffle&&!S.dj?Math.floor(Math.random()*S.queue.length):S.qi+1;if(n>=S.queue.length){if(S.repeat===1)n=0;else if(load('pv.keepgo',true)&&!['radio','podcast','mix'].includes(S.cur?.kind)){const more=continuation();if(!more.length){S.want=false;A.pause();return}S.queue.push(...more);toast('Keeps playing: '+(more[0].aa===S.cur?.aa?'more from '+more[0].aa:'Smart DJ picks'))}else{S.want=false;A.pause();return}}playAt(n)}
 function prev(){if(A.currentTime>4){A.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
 for(const el of [aL,aR]){
  el.addEventListener('play',paintCtl);el.addEventListener('pause',paintCtl);
@@ -939,7 +973,7 @@ function paintCtl(){const playing=!A.paused;$('#bPlay').innerHTML=playing?I.paus
  $('#bShuf').innerHTML=I.shuf;$('#bShuf').classList.toggle('on',S.shuffle);$('#bRep').innerHTML=S.repeat===2?I.rep1:I.rep;$('#bRep').classList.toggle('on',S.repeat>0);
  const lv=S.cur&&S.loved[S.cur.id];$('#bLove').innerHTML=lv?I.heartF:I.heart;$('#bLove').classList.toggle('on',!!lv);if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'}
 function paintStory(){const t=S.cur,n=t&&S.notes[t.id];$('#story').style.display=n?'block':'none';if(n)$('#story').innerHTML=`<q>${esc(n.text)}</q><div class="small muted" style="margin-top:8px">liner note · ${new Date(n.at).toLocaleDateString()}</div>`;$('#bStory').textContent=n?'Edit liner note':'Write liner note'}
-function paintQueue(){const up=S.queue.slice(S.qi+1,S.qi+9);S.up=up;$('#upnext').innerHTML=up.length?up.map((t,i)=>`<div class="song" data-u="${i}"><img src="${esc(artOf(t))}" alt="" loading="lazy"><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div><span class="d">${t.dur?fmt(t.dur):''}</span><span></span></div>`).join(''):`<p class="muted">${S.dj?'Smart DJ is choosing…':'The queue ends here.'}</p>`}
+function paintQueue(){if(S.cur&&S.cur!==S.factFor){S.factFor=S.cur;try{paintFacts()}catch(e){}}const up=S.queue.slice(S.qi+1,S.qi+9);S.up=up;$('#upnext').innerHTML=up.length?up.map((t,i)=>`<div class="song" data-u="${i}"><img src="${esc(artOf(t))}" alt="" loading="lazy"><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div><span class="d">${t.dur?fmt(t.dur):''}</span><span></span></div>`).join(''):`<p class="muted">${S.dj?'Smart DJ is choosing…':'The queue ends here.'}</p>`}
 $('#upnext').onclick=e=>{const r=e.target.closest('[data-u]');if(r)playAt(S.qi+1+(+r.dataset.u))};
 let bgI=0;function setBackdrop(url){const L=$$('#npBg .ph');bgI^=1;L[bgI].style.backgroundImage=`url("${url}")`;L[bgI].classList.add('on','kb');L[bgI^1].classList.remove('on')}
 ['bPlay','mPlay'].forEach(id=>$('#'+id).onclick=toggle);['bNext','mNext'].forEach(id=>$('#'+id).onclick=()=>next());['bPrev','mPrev'].forEach(id=>$('#'+id).onclick=prev);
@@ -1087,7 +1121,7 @@ function renderHub(){S.hubItems=[];const t=S.cur;
  $('#hPins').innerHTML=tilesFor(pins,'Pin an album or artist from its page and it lives here.');
  const nw=albumItems(S.tracks.filter(x=>x.added).sort((a,b)=>b.added-a.added));
  $('#hNew').innerHTML=tilesFor(nw.length?nw:albumItems(S.tracks),'Newly added music appears here.')}
-$('#hub').onclick=e=>{const ho=e.target.closest('[data-hotd]');if(ho){openArticle(S.hOTD[+ho.dataset.hotd]);return}const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='today')ART=null;return go(g.dataset.go)}const h=e.target.closest('[data-hub]');
+$('#hub').onclick=e=>{if(e.target.closest('[data-morefact]')){paintFacts();return}const ho=e.target.closest('[data-hotd]');if(ho){openArticle(S.hOTD[+ho.dataset.hotd]);return}const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='today')ART=null;return go(g.dataset.go)}const h=e.target.closest('[data-hub]');
  if(h){const it=S.hubItems[+h.dataset.hub];S.view={type:it.type,key:it.key};S.q='';$('#q').value='';go('collection');return}
  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
  if(['dj','sources','rewind','fitter'].includes(k))go(k);else if(k==='shuffle'){if(!S.tracks.length)return;S.shuffle=true;paintCtl();playList(S.tracks,Math.floor(Math.random()*S.tracks.length));go('now')}
@@ -1095,13 +1129,13 @@ $('#hub').onclick=e=>{const ho=e.target.closest('[data-hotd]');if(ho){openArticl
 $('#hub').addEventListener('scroll',()=>{if(S.pack?.startsWith('meta'))return;$('#hubWord').style.transform=`translateX(${-$('#hub').scrollLeft*.35}px)`},{passive:true});
 
 /* ---------- pivots + navigation ---------- */
-const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
+const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['mixes','mixes'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources']];
 $('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join('');
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(factsReady)setTimeout(()=>showFact(),700);if(id!=='today')ART=null;if(id==='home')renderHub();if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderMixes();if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
@@ -1317,6 +1351,72 @@ $('#seek').setAttribute('aria-valuetext','0:00');
 /* the masthead folds up as you scroll, so phones keep more room for music */
 let foldT=0;window.addEventListener('scroll',()=>{if(foldT)return;foldT=requestAnimationFrame(()=>{foldT=0;document.body.classList.toggle('folded',scrollY>70)})},{passive:true});
 
+
+/* ---------- free mixes (Internet Archive netlabels) + curated free stations ---------- */
+const MIXES=[['chill','Chill','Laid-back, downtempo grooves','chillout OR downtempo OR chill OR trip-hop'],['electronic','Electronic','House, techno and synths','electronic OR techno OR house OR electronica'],
+ ['hiphop','Hip-hop','Beats, rhymes and boom bap','hip-hop OR hiphop OR rap OR instrumental hip-hop'],['jazz','Jazz','Smoky, swinging, modern','jazz OR nu-jazz OR jazz-fusion'],
+ ['rock','Rock & indie','Guitars up','rock OR indie OR post-rock OR punk'],['folk','Folk & acoustic','Songwriters and strings','folk OR acoustic OR singer-songwriter'],
+ ['ambient','Ambient','Space to think','ambient OR drone OR soundscape'],['lofi','Lo-fi beats','Study and work','lo-fi OR lofi OR beats OR chillhop'],
+ ['classical','Classical','Orchestras and solo piano','classical OR piano OR orchestral'],['world','World','Rhythms from everywhere','world OR reggae OR afrobeat OR latin OR dub']];
+let mixT=null,mixLoading=false;S.mixKey=null;
+async function buildMix(key){const m=MIXES.find(x=>x[0]===key);const q=`collection:(netlabels) AND mediatype:audio AND subject:(${m[3]})`;
+ const r=await pj(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=creator&rows=120&sort[]=downloads+desc&output=json`,{},15000);
+ const docs=(r.response?.docs||[]).sort(()=>Math.random()-.5).slice(0,9);
+ const per=await Promise.all(docs.map(d=>pj(`https://archive.org/metadata/${encodeURIComponent(d.identifier)}`,{},15000).then(md=>{
+   const files=(md.files||[]).filter(f=>/\.mp3$/i.test(f.name)&&!/_64kb|_vbr\.m3u|sample/i.test(f.name)&&(+f.length||200)>60).sort(()=>Math.random()-.5).slice(0,3);
+   const cr=[].concat(md.metadata?.creator||d.creator||'').join(', ')||'Independent artist';
+   return files.map(f=>({id:`ia:${d.identifier}/${f.name}`,kind:'mix',title:(f.title||f.name.replace(/\.mp3$/i,'').replace(/^[\d\s._-]+/,'').replace(/_/g,' ')).trim(),artist:f.artist||f.creator||cr,aa:f.artist||cr,
+     album:[].concat(md.metadata?.title||d.title||'').join(' '),src:`https://archive.org/download/${encodeURIComponent(d.identifier)}/${encodeURIComponent(f.name)}`,art:`https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+     dur:parseFloat(f.length)||0,iaPage:`https://archive.org/details/${d.identifier}`}))}).catch(()=>[])));
+ const out=per.flat().sort(()=>Math.random()-.5);for(let i=1;i<out.length;i++)if(out[i].aa===out[i-1].aa){const j=out.findIndex((x,k)=>k>i&&x.aa!==out[i].aa);if(j>0)[out[i],out[j]]=[out[j],out[i]]}
+ return out}
+function renderMixes(){$('#mixgrid').innerHTML=MIXES.map(([k,n,d])=>`<button class="mix${S.mixKey===k?' on':''}" data-mix="${k}"><b>${n}</b><small>${d}</small></button>`).join('');loadCurated()}
+$('#mixgrid').onclick=async e=>{const b=e.target.closest('[data-mix]');if(!b||mixLoading)return;if(!CAN_NET)return toast('Mixes play in the installed app');
+ mixLoading=true;b.setAttribute('aria-busy','true');try{const tr=await buildMix(b.dataset.mix);if(!tr.length)throw new Error('empty');S.mixKey=b.dataset.mix;playList(tr,0);S.mixKey=b.dataset.mix;toast(`${MIXES.find(x=>x[0]===S.mixKey)[1]} mix · ${tr.length} songs and counting`);renderMixes();go('now')}
+ catch(e){toast("Couldn't build that mix right now. Try again.")}finally{mixLoading=false;b.removeAttribute('aria-busy')}};
+async function extendMix(){if(mixLoading||!S.mixKey)return;mixLoading=true;try{const more=await buildMix(S.mixKey);const have=new Set(S.queue.map(t=>t.id));S.queue.push(...more.filter(t=>!have.has(t.id)));paintQueue()}catch(e){}finally{mixLoading=false}}
+let curList=[];
+async function loadCurated(){const el=$('#curated');if(curList.length){paintCurated();return}if(!CAN_NET){el.innerHTML='<p class="muted">Stations play in the installed app.</p>';return}
+ try{curList=(await rb('/json/stations/search?name=SomaFM&hidebroken=true&order=clickcount&reverse=true&limit=24')).map(stTrack).map(t=>({...t,title:t.title.replace(/\s*\((\d+k|[^)]*kbps)[^)]*\)/i,''),artist:(t.tags||'Listener-supported').replace(/,/g,' ·')}))
+  .filter((t,i,a)=>a.findIndex(x=>x.title===t.title)===i);paintCurated()}catch(e){el.innerHTML='<p class="muted">Stations are unreachable right now.</p>'}}
+function paintCurated(){$('#curated').innerHTML=curList.map((t,i)=>`<div class="song st" data-cur="${i}"><img src="${esc(t.art||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div><span class="d">live</span><span></span></div>`).join('')}
+$('#curated').onclick=e=>{const r=e.target.closest('[data-cur]');if(r){S.mixKey=null;playList(curList,+r.dataset.cur)}};
+
+/* ---------- music facts live in the paper now (no pop-ups) ---------- */
+function nextFact(){const n=factI%FACTS.length;factI++;save('pv.factI',factI);return [n+1,FACTS[n]]}
+function paintFacts(){const on=load('pv.facts',true);const hf=$('#hFact');if(hf){hf.parentElement.hidden=!on;if(on){const [n,f]=nextFact();hf.innerHTML=`<p class="hfact">${esc(f)}</p><button class="btn slim" data-morefact>Another fact</button>`}}
+ const nf=$('#npFact');if(nf){nf.hidden=!on;if(on){const [n,f]=nextFact();nf.innerHTML=`<b>From the archives · No. ${n}</b>${esc(f)}`}}}
+
+/* ---------- first-run tour ---------- */
+const TOUR=[[null,'Welcome','Welcome to The Newspaper','Your music, laid out like a daily paper. This quick tour shows you around. It takes about a minute.'],
+ ['#pivots','Getting around','The section bar','Tap a section name to move around. On a phone, swipe along this bar to see the rest.'],
+ ['[data-p=collection]','Your music','Collection','Your songs by artist and album. Search forgives typos and finds years and your liner notes too.'],
+ ['#mini','Always on','The ticker','Shows what is playing. Tap it to open Now Playing, with the controls, lyrics-style liner notes and up next.'],
+ ['[data-p=today]','Every day','On this day','Music history for today’s date. Tap any story to read it right here.'],
+ ['[data-p=radio]','Live','Radio','AM and FM stations near you, or search any station in the world. Tap ★ to save favourites.'],
+ ['[data-p=pods]','Listen and learn','Podcasts','Search every podcast, follow shows, and pick up where you left off.'],
+ ['[data-p=mixes]','Free music','Mixes','Endless free mixes by mood and genre, plus curated stations with no ads.'],
+ ['[data-p=sources]','Make it yours','Sources','Add music from this device or sign in to Plex, sign in with Google to sync across devices, and choose a newspaper style.'],
+ [null,'All set','That’s the tour','You can take it again any time from Sources. Enjoy the paper.']];
+let tourI=0,tourReturn=null;
+function tourShow(){const el=$('#tour'),st=TOUR[tourI],spot=$('#tourSpot'),card=$('#tourCard');
+ $('#tourKick').textContent=`${st[1]} · ${tourI+1} of ${TOUR.length}`;$('#tourH').textContent=st[2];$('#tourP').textContent=st[3];
+ $('#tourBack').hidden=tourI===0;$('#tourNext').textContent=tourI===TOUR.length-1?'Start listening':'Next';
+ const t=st[0]&&document.querySelector(st[0]);
+ if(t){t.scrollIntoView({block:'nearest',inline:'center'});const r=t.getBoundingClientRect(),pad=6;spot.classList.remove('none');
+  Object.assign(spot.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  const cw=Math.min(380,innerWidth-32),below=r.bottom+16+220<innerHeight;card.style.left=Math.max(16,Math.min(innerWidth-cw-16,r.left))+'px';card.style.top=(below?r.bottom+16:Math.max(16,r.top-16-card.offsetHeight))+'px'}
+ else{spot.classList.add('none');card.style.left=Math.max(16,(innerWidth-Math.min(380,innerWidth-32))/2)+'px';card.style.top=Math.max(16,innerHeight*.28)+'px'}
+ $('#tourNext').focus()}
+function startTour(){tourReturn=document.activeElement;tourI=0;$('#tour').classList.add('on');document.body.style.overflow='hidden';tourShow()}
+function endTour(){$('#tour').classList.remove('on');document.body.style.overflow='';save('pv.tour',true);try{tourReturn?.focus()}catch(e){}}
+$('#tourNext').onclick=()=>{if(tourI>=TOUR.length-1)return endTour();tourI++;tourShow()};
+$('#tourBack').onclick=()=>{tourI=Math.max(0,tourI-1);tourShow()};$('#tourSkip').onclick=endTour;
+$('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&tourI>0)$('#tourBack').click();
+ else if(e.key==='Tab'){const f=[...$('#tourCard').querySelectorAll('button:not([hidden])')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourShow()});
+$('#tourAgain').onclick=()=>{go('home');setTimeout(startTour,300)};
+
 /* ---------- music facts as you move around ---------- */
 const FACTS=["Handel's Water Music premiered on a barge on the River Thames in 1717, played for King George I.",
 "Thomas Edison invented the phonograph in 1877. The first thing he recorded was the nursery rhyme \"Mary Had a Little Lamb.\"",
@@ -1343,7 +1443,7 @@ function showFact(force){if(!load('pv.facts',true)||!factsReady)return;if(!force
  const n=factI%FACTS.length;factI++;save('pv.factI',factI);$('#factN').textContent=isNews(S.pack)?`From the archives · No. ${n+1}`:`//transmission ${String(n+1).padStart(2,'0')} · music fact`;$('#factT').textContent=FACTS[n];
  const f=$('#fact');f.hidden=false;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');clearTimeout(factT);factT=setTimeout(hideFact,9000)}
 $('#fact').onclick=e=>{if(e.target.closest('#factX')){clearTimeout(factT);hideFact();return}showFact(true)};
-$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);if(!e.target.checked)hideFact()};
+$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);paintFacts()};
 
 /* ---------- installable web app ---------- */
 if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1351,7 +1451,7 @@ if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker
 let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install The Newspaper on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
 
 /* ---------- start ---------- */
-$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');loadOTD();factsReady=true;setTimeout(()=>showFact(true),2500);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
+$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');loadOTD();factsReady=true;paintFacts();if(!load('pv.tour',false))setTimeout(startTour,1200);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
 if(load('px.pin',null))finishPlexReturn();else if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
 }
 </script>
