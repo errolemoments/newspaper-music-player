@@ -269,6 +269,22 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 @media(max-width:600px){.phero{grid-template-columns:minmax(0,1fr)}.phero img{width:min(100%,220px)}}
 
 
+/* ---------- car mode: huge targets, high contrast, screen stays on ---------- */
+#car{position:fixed;inset:0;z-index:90;background:#0d0c0b;color:#f6f1e6;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:14px;touch-action:pan-y;user-select:none}
+#car[hidden]{display:none}
+.car-top{display:flex;align-items:center;gap:12px;font:600 14px/1 var(--sans);text-transform:uppercase;letter-spacing:.12em;color:#b9b1a0}.car-brand{flex:1}.car-clock{font:700 22px/1 var(--sans);letter-spacing:.04em;color:#f6f1e6}
+.car-x{min-height:52px;min-width:88px;border:2px solid #f6f1e6;background:transparent;color:#f6f1e6;font:700 18px/1 var(--sans);border-radius:0}
+.car-now{display:flex;gap:18px;align-items:center;flex:1;min-height:0}.car-now img{width:min(34vh,38vw);aspect-ratio:1;object-fit:cover;border:1px solid #3a372f;background:#222}
+.car-txt{min-width:0;flex:1}.car-title{font:900 clamp(28px,6vw,64px)/1.05 var(--hfont);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.car-artist{font:600 clamp(20px,3.6vw,36px)/1.2 var(--sans);color:#d8d0bf;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car-bar{height:8px;background:#3a372f;margin-top:18px}.car-bar i{display:block;height:100%;width:0;background:#e2342b}
+.car-ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;height:min(30vh,220px)}
+.car-ctl button{border:0;background:#24221e;color:#f6f1e6;border-radius:0;display:flex;align-items:center;justify-content:center}.car-ctl button svg{width:min(56px,12vw);height:min(56px,12vw);fill:currentColor}
+.car-ctl .big{background:#f6f1e6;color:#0d0c0b}.car-ctl .big svg{width:min(80px,16vw);height:min(80px,16vw)}.car-ctl button:active{filter:brightness(1.3)}
+.car-foot{display:flex;gap:12px;align-items:center}.car-foot button{min-height:56px;padding:0 22px;border:2px solid #5a564c;background:transparent;color:#f6f1e6;font:700 18px/1 var(--sans);border-radius:0}.car-foot button.on{background:#e2342b;border-color:#e2342b}.car-foot .muted{color:#8c8576;margin-left:auto}
+#car button:focus-visible{outline:4px solid #e2342b;outline-offset:2px}
+@media(orientation:portrait){.car-now{flex-direction:column;align-items:flex-start;justify-content:center}.car-now img{width:min(46vw,30vh)}.car-txt{width:100%}.car-ctl{height:min(24vh,200px)}}
+@media(max-height:420px){.car-now img{display:none}.car-foot .muted{display:none}}
 /* ---------- about ---------- */
 .about{max-width:680px}.about .kicker{font:600 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.16em;color:var(--red);margin:0 0 8px}
 .about h2{font:900 clamp(30px,6vw,48px)/1.05 var(--hfont);margin:0 0 14px}.about .lede{font-size:19px;line-height:1.55}
@@ -531,6 +547,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
           <button id="bRep" aria-label="Repeat"></button>
           <button id="bLove" aria-label="Love this song"></button>
           <button id="bShare" aria-label="Share what's playing"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+          <button id="bCar" aria-label="Car mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg></button>
           <button id="bB15" class="podc" aria-label="Back 15 seconds" hidden>−15</button>
           <button id="bF30" class="podc" aria-label="Forward 30 seconds" hidden>+30</button>
           <button id="bRate" class="podc" aria-label="Playback speed" hidden>1×</button>
@@ -700,6 +717,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <li><b>On this day.</b> Music history for today’s date, readable right in the app.</li>
         <li><b>Radio and podcasts.</b> Stations from around the world, and every podcast, remembering where you stopped.</li>
         <li><b>The Charts.</b> Free, legal music posted by the artists themselves, plus live concerts bands let fans share.</li>
+        <li><b>Car mode.</b> Tap the car on Now Playing for giant buttons, swipe to skip, and a screen that stays on.</li>
         <li><b>Smart DJ, Fitter and Rewind.</b> Picks that follow your taste, a workout mix, and your listening year in review.</li>
       </ul>
       <h3>Your privacy</h3>
@@ -712,6 +730,12 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
     </article>
   </section>
 </main>
+<div id="car" role="dialog" aria-modal="true" aria-label="Car mode" hidden>
+  <div class="car-top"><span class="car-brand">The Newspaper · Car mode</span><span class="car-clock" id="carClock"></span><button class="car-x" id="carX" aria-label="Leave car mode">Done</button></div>
+  <div class="car-now"><img id="carArt" alt=""><div class="car-txt"><div class="car-title" id="carTitle">Nothing playing</div><div class="car-artist" id="carArtist"></div><div class="car-bar"><i id="carBar"></i></div></div></div>
+  <div class="car-ctl"><button id="carPrev" aria-label="Previous"></button><button id="carPlay" class="big" aria-label="Play or pause"></button><button id="carNext" aria-label="Next"></button></div>
+  <div class="car-foot"><button id="carLove" aria-label="Love this song">Love</button><button id="carRadio" aria-label="Go to radio">Radio</button><span class="muted small">Swipe left or right to skip</span></div>
+</div>
 
 <div class="mini" id="mini">
   <div class="bar" id="miniBar"></div>
@@ -1521,6 +1545,24 @@ $('#tourBack').onclick=()=>{tourI=Math.max(0,tourI-1);tourShow()};$('#tourSkip')
 $('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&tourI>0)$('#tourBack').click();
  else if(e.key==='Tab'){const f=[...$('#tourCard').querySelectorAll('button:not([hidden])')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourShow()});
+/* car mode */
+let carLock=null,carT=null,carX0=null,carRet=null;
+async function carWake(){try{if('wakeLock' in navigator&&!$('#car').hidden)carLock=await navigator.wakeLock.request('screen')}catch(e){}}
+function paintCar(){if($('#car').hidden)return;const t=S.cur,playing=!A.paused;$('#carPlay').innerHTML=playing?I.pause:I.play;
+ $('#carTitle').textContent=t?t.title:'Nothing playing';$('#carArtist').textContent=t?(t.artist||''):'Pick something to play';if(t){const a=artOf(t);if($('#carArt').getAttribute('src')!==a)$('#carArt').src=a}
+ const d=A.duration||t?.dur||0;$('#carBar').style.width=t?.live?'100%':d&&isFinite(d)?Math.min(100,A.currentTime/d*100)+'%':'0';
+ const lv=t&&S.loved[t.id];$('#carLove').classList.toggle('on',!!lv);$('#carLove').textContent=lv?'Loved':'Love';$('#carLove').setAttribute('aria-pressed',!!lv);
+ $('#carClock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function openCar(){carRet=document.activeElement;$('#car').hidden=false;document.body.style.overflow='hidden';$('#carPrev').innerHTML=I.prev;$('#carNext').innerHTML=I.next;paintCar();clearInterval(carT);carT=setInterval(paintCar,1000);carWake();$('#carPlay').focus();save('pv.car',1)}
+function closeCar(){$('#car').hidden=true;document.body.style.overflow='';clearInterval(carT);try{carLock?.release()}catch(e){}carLock=null;save('pv.car',0);carRet?.focus?.()}
+$('#bCar').onclick=openCar;$('#carX').onclick=closeCar;$('#carPlay').onclick=()=>{toggle();setTimeout(paintCar,150)};$('#carPrev').onclick=()=>{prev();setTimeout(paintCar,300)};$('#carNext').onclick=()=>{next();setTimeout(paintCar,300)};
+$('#carLove').onclick=()=>{if(S.cur){toggleLove(S.cur);paintCar()}};$('#carRadio').onclick=()=>{closeCar();go('radio')};
+$('#car').addEventListener('keydown',e=>{if(e.key==='Escape')closeCar();else if(e.key==='ArrowRight')$('#carNext').click();else if(e.key==='ArrowLeft')$('#carPrev').click();
+ else if(e.key==='Tab'){const f=[...$('#car').querySelectorAll('button')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+$('#car').addEventListener('pointerdown',e=>{carX0=[e.clientX,e.clientY]});$('#car').addEventListener('pointerup',e=>{if(!carX0)return;const dx=e.clientX-carX0[0],dy=e.clientY-carX0[1];carX0=null;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('#carNext'):$('#carPrev')).click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#car').hidden)carWake()});
+for(const el of [aL,aR]){el.addEventListener('play',paintCar);el.addEventListener('pause',paintCar)}
+if(load('pv.car',0))setTimeout(openCar,400);
 $('#aboutTour').onclick=()=>startTour();$('#aboutSrc').onclick=()=>go('sources');$('#tourAgain').onclick=()=>{go('home');setTimeout(startTour,300)};
 
 /* ---------- music facts as you move around ---------- */
