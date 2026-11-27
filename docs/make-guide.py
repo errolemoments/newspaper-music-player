@@ -44,7 +44,7 @@ def frame(c, doc):
 story = []
 story += [Spacer(1, 0.4*inch), P('The Newspaper', 'mast'), Spacer(1, 4),
   Table([['']], colWidths=[6.5*inch], rowHeights=[4], style=[('LINEABOVE', (0,0), (-1,-1), 0.8, INK), ('LINEBELOW', (0,0), (-1,-1), 2.2, INK)]),
-  Spacer(1, 4), P('MUSIC PLAYER  ·  HOW-TO GUIDE  ·  VERSION 1.14  ·  NOVEMBER 2026  ·  MADE BY THE EDITOR, ERROLE', 'sub'), Spacer(1, 18),
+  Spacer(1, 4), P('MUSIC PLAYER  ·  HOW-TO GUIDE  ·  VERSION 1.15  ·  NOVEMBER 2026  ·  MADE BY THE EDITOR, ERROLE', 'sub'), Spacer(1, 18),
   P('Your music, delivered like the morning paper. This guide walks through every section of the app: getting it on your phone and computer, connecting Plex, syncing with Google, and getting the most out of radio, podcasts, the Charts and car mode.', 'lede'),
   P('In this guide', 'h2')]
 toc = [['1', 'Get the app'], ['2', 'Your first visit and the tour'], ['3', 'Add your music: Plex and local files'], ['4', 'Sync with Google'],
@@ -102,7 +102,8 @@ story += [t, Spacer(1, 6)]
 story += B(['<b>Lock screen:</b> play, pause, skip and seek work from your phone’s lock screen and headphones.',
   '<b>Picks up where you left off:</b> close the app mid-podcast, station or chart and it’s waiting when you return. Press play to continue from the same spot.'])
 story += section('Section 6', 'On this day')
-story += [P('Music history for today’s date: releases, births and milestones. Tap any story to read the full article right inside the app. The Front page shows the top few stories each day.')]
+story += [P('Music, radio and podcast history for today’s date: releases, first broadcasts, births and milestones. Tap any story to read the full article right inside the app. The Front page shows the top few stories each day.')]
+story += B(['Use the chips to show <b>All</b>, just <b>Music</b>, or just <b>Radio &amp; podcasts</b>.', 'Radio and podcast stories are rarer, so the Radio &amp; podcasts view also shows <b>Also this week</b>: stories from the three days either side.'])
 story += section('Section 7', 'Radio')
 story += B(['The <b>AM/FM dial</b> shows stations near you; tap one to tune in.', 'Search any station in the world by name, city or genre.', 'Tap the <b>star</b> to save favourites; they sync with Google.'])
 story.append(PageBreak())
@@ -111,6 +112,12 @@ story += section('Section 8', 'Podcasts')
 story += [P('Every public podcast, searched through the Apple Podcasts directory and streamed straight from each show.'),
   P('Finding shows and episodes', 'h2')]
 story += B(['Type in the search box: a show, a guest’s name or a topic.', 'Use the chips under the box to search <b>Everything</b>, just <b>Shows</b>, or just <b>Episodes</b> (up to 100 matching episodes from every podcast).'])
+story += [P('Discover new shows', 'h2')]
+story += B(['<b>Discover</b> shows Apple’s top podcasts right now. Tap a category (news, true crime, comedy, sports, history, business and more) to see its top shows.',
+  '<b>Picked for you</b> appears once you follow a few shows: popular shows in the categories you listen to most.'])
+story += [P('Bring your podcasts from another app', 'h2'), P('Export your subscriptions as an <b>OPML</b> file in your old app, then tap <b>Import OPML file</b> at the bottom of Podcasts. Every show you followed comes across.')]
+story += B(['<b>Podcast Addict:</b> Settings > Backup / Restore > OPML Export', '<b>Pocket Casts:</b> Profile > Settings > Import &amp; Export > Export podcasts', '<b>Overcast:</b> overcast.fm > Account > Export OPML',
+  '<b>Apple Podcasts:</b> has no export, so search for your shows and tap Follow.', '<b>Export my shows</b> does the reverse, so you can take your list to any other app.'])
 story += [P('Inside a show', 'h2')]
 story += B(['<b>Search episodes in this show</b> filters as you type, and also reaches further back for older episodes.',
   '<b>Newest first / Oldest first</b> flips the order. <b>Start from the first</b> plays the show in order from episode one, skipping ones you’ve heard.',
