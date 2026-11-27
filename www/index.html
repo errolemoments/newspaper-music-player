@@ -691,6 +691,9 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <h3>Playback</h3>
         <label class="switch"><input type="checkbox" id="factsOn"> Show music facts in the paper</label>
         <label class="switch"><input type="checkbox" id="keepGo"> Keep playing when the queue ends (rest of the artist, then Smart DJ)</label>
+        <h3>Sections</h3>
+        <p class="note">Choose what shows in the section bar on this device. Now playing, Sources and About always stay.</p>
+        <div id="secList"></div>
         <h3>Tour</h3>
         <button class="btn slim" id="tourAgain">Take the tour again</button>
         <h3>Theme pack</h3>
@@ -1211,7 +1214,13 @@ $('#hub').addEventListener('scroll',()=>{if(S.pack?.startsWith('meta'))return;$(
 
 /* ---------- pivots + navigation ---------- */
 const PIV=[['home','front page'],['collection','collection'],['now','now playing'],['today','on this day'],['radio','radio'],['pods','podcasts'],['mixes','charts'],['dj','smart dj'],['fitter','fitter'],['rewind','rewind'],['sources','sources'],['about','about']];
-$('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`).join('');
+/* choose which sections show in the bar, per device; Now playing, Sources and About always stay */
+const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
+const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
+function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${l}</button>`).join('')}
+paintPivots();
+function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase())}</label>`).join('')}
+document.addEventListener('change',e=>{const c=e.target.closest?.('[data-sec]');if(!c)return;if(c.checked)hideP.delete(c.dataset.sec);else hideP.add(c.dataset.sec);save('pv.hideP',[...hideP]);paintPivots()});
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
@@ -1224,7 +1233,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,sele
  else if(e.key==='ArrowRight'){A.currentTime=Math.min((A.duration||0),A.currentTime+10)}else if(e.key==='ArrowLeft'){A.currentTime=Math.max(0,A.currentTime-10)}
  else if(e.key==='ArrowUp'){e.preventDefault();S.vol=Math.min(1,S.vol+.05);applyVol();toast('Volume '+Math.round(S.vol*100))}else if(e.key==='ArrowDown'){e.preventDefault();S.vol=Math.max(0,S.vol-.05);applyVol();toast('Volume '+Math.round(S.vol*100))}
  else if(e.key==='l')toggleLove(S.cur);else if(e.key==='n')$('#bStory').click();else if(e.key==='Escape'){$('#jump').classList.remove('on')}
- else if(/^[1-9]$/.test(e.key)&&PIV[+e.key-1])go(PIV[+e.key-1][0])});
+ else if(/^[1-9]$/.test(e.key)&&visPIV()[+e.key-1])go(visPIV()[+e.key-1][0])});
 
 /* ---------- sync (Google; an older GitHub gist option still works for anyone already using it) ---------- */
 const GF='thuyca-sync.json';let syncing=false,syncT=null;
@@ -1528,11 +1537,11 @@ const TOUR=[[null,'Welcome','Welcome to The Newspaper','Your music, laid out lik
  ['[data-p=mixes]','Free music','The Charts','What’s climbing this week, free and legal, straight from the artists. Search any artist or song; it keeps playing when the list ends.'],
  ['[data-p=sources]','Make it yours','Sources','Add music from this device or sign in to Plex, sign in with Google to sync across devices, and choose a newspaper style.'],
  [null,'All set','That’s the tour','You can take it again any time from Sources. Enjoy the paper.']];
-let tourI=0,tourReturn=null;
+let tourI=0,tourReturn=null,tourDir=1;
 function tourShow(){const el=$('#tour'),st=TOUR[tourI],spot=$('#tourSpot'),card=$('#tourCard');
  $('#tourKick').textContent=`${st[1]} · ${tourI+1} of ${TOUR.length}`;$('#tourH').textContent=st[2];$('#tourP').textContent=st[3];
  $('#tourBack').hidden=tourI===0;$('#tourNext').textContent=tourI===TOUR.length-1?'Start listening':'Next';
- const t=st[0]&&document.querySelector(st[0]);
+ const t=st[0]&&document.querySelector(st[0]);if(st[0]&&!t?.getClientRects().length&&tourI>0&&tourI<TOUR.length-1){tourI+=tourDir;return tourShow()}
  if(t){t.scrollIntoView({block:'nearest',inline:'center'});const r=t.getBoundingClientRect(),pad=6;spot.classList.remove('none');
   Object.assign(spot.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
   const cw=Math.min(380,innerWidth-32),below=r.bottom+16+220<innerHeight;card.style.left=Math.max(16,Math.min(innerWidth-cw-16,r.left))+'px';card.style.top=(below?r.bottom+16:Math.max(16,r.top-16-card.offsetHeight))+'px'}
@@ -1540,8 +1549,8 @@ function tourShow(){const el=$('#tour'),st=TOUR[tourI],spot=$('#tourSpot'),card=
  $('#tourNext').focus()}
 function startTour(){tourReturn=document.activeElement;tourI=0;$('#tour').classList.add('on');document.body.style.overflow='hidden';tourShow()}
 function endTour(){$('#tour').classList.remove('on');document.body.style.overflow='';save('pv.tour',true);try{tourReturn?.focus()}catch(e){}}
-$('#tourNext').onclick=()=>{if(tourI>=TOUR.length-1)return endTour();tourI++;tourShow()};
-$('#tourBack').onclick=()=>{tourI=Math.max(0,tourI-1);tourShow()};$('#tourSkip').onclick=endTour;
+$('#tourNext').onclick=()=>{if(tourI>=TOUR.length-1)return endTour();tourI++;tourDir=1;tourShow()};
+$('#tourBack').onclick=()=>{tourI=Math.max(0,tourI-1);tourDir=-1;tourShow()};$('#tourSkip').onclick=endTour;
 $('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&tourI>0)$('#tourBack').click();
  else if(e.key==='Tab'){const f=[...$('#tourCard').querySelectorAll('button:not([hidden])')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourShow()});
@@ -1594,7 +1603,7 @@ if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker
 let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install The Newspaper on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
 
 /* ---------- start ---------- */
-$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();go('home');loadOTD();paintFacts();if(!load('pv.tour',false))setTimeout(startTour,1200);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
+$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();paintSecList();go(visPIV()[0][0]);loadOTD();paintFacts();if(!load('pv.tour',false))setTimeout(startTour,1200);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
 if(load('px.pin',null))finishPlexReturn();else if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
 }
 </script>
