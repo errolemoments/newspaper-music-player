@@ -709,7 +709,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
       <p class="muted small">Music, stations and stories come from Plex, Audius, the Internet Archive’s Live Music Archive, Radio Browser, SomaFM, Apple’s podcast directory and Wikipedia. Each belongs to its creators.</p>
       <h3>This edition</h3>
       <p class="muted small" id="aboutVer"></p>
-      <div class="row" style="margin-top:10px"><button class="btn slim" id="aboutSrc">Settings and sources</button><button class="btn slim" id="aboutTour">Take the tour</button><a class="btn slim" href="https://github.com/errolemoments/newspaper-music-player" target="_blank" rel="noopener">Source code</a></div>
+      <div class="row" style="margin-top:10px"><button class="btn slim" id="aboutSrc">Settings and sources</button><button class="btn slim" id="aboutTour">Take the tour</button></div>
     </article>
   </section>
 </main>
@@ -1193,7 +1193,7 @@ PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAt
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='about')$('#aboutVer').textContent=`Version ${APP_VERSION} · ${PLAT==='web'?'web app':PLAT}`;if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='about')$('#aboutVer').textContent=`Version ${APP_VERSION} · ${({web:'web app',pwa:'web app',android:'Android',mac:'Mac',darwin:'Mac',win32:'Windows',windows:'Windows'})[PLAT]||PLAT}`;if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
@@ -1427,7 +1427,7 @@ const audTrack=t=>({id:'au:'+t.id,kind:'mix',title:t.title||'Untitled',artist:t.
 const plays=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'K':String(n||0);
 const CH_G=[['','All genres'],['Hip-Hop/Rap','Hip-hop'],['R&B/Soul','R&B'],['Pop','Pop'],['Electronic','Electronic'],['House','House'],['Lo-Fi','Lo-fi'],['Rock','Rock'],['Alternative','Alternative'],['Latin','Latin'],['Jazz','Jazz'],['Ambient','Ambient'],['Country','Country'],['Reggae','Reggae'],['Classical','Classical']];
 const CH_T=[['week','This week'],['month','This month'],['allTime','All time'],['rising','Rising']];
-let chG=load('pv.chG',''),chT=load('pv.chT','week'),chList=[],chSpec=null,chTok=0,mixLoading=false;S.mixKey=null;
+let chG=load('pv.chG',''),chT=load('pv.chT','month'),chList=[],chSpec=null,chTok=0,mixLoading=false;S.mixKey=null;
 async function moreFor(spec){
  if(spec.t==='trend'){const u=spec.u?`/tracks/trending/underground?limit=30&offset=${spec.o}`:`/tracks/trending?${spec.g?'genre='+encodeURIComponent(spec.g)+'&':''}time=${spec.time||'week'}&limit=30&offset=${spec.o}`;
   const r=await aud(u);spec.o+=30;return(r.data||[]).filter(audOK).map(audTrack)}
