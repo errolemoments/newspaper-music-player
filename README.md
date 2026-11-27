@@ -1,14 +1,14 @@
-# Thuy Nova
+# The Newspaper Music Player
 
-Thuy Nova ("water song") is a Metro-style music player for your own music: local files and your Plex server. Runs on Mac, Windows and Android from one codebase (`www/index.html`).
+The Newspaper ("water song") is a Metro-style music player for your own music: local files and your Plex server. Runs on Mac, Windows and Android from one codebase (`www/index.html`).
 
 ## Android phones with Advanced Protection (or any phone): install the web app
-Open **https://errolemoments.github.io/thuy-ca/** in Chrome, then tap **Install** on the blue bar (or Chrome menu → **Add to Home screen**). It opens full screen with the Thuy Nova icon and updates itself every time it opens. Plex connects over its secure (https) connection.
+Open **https://errolemoments.github.io/thuy-ca/** in Chrome, then tap **Install** on the blue bar (or Chrome menu → **Add to Home screen**). It opens full screen with the The Newspaper icon and updates itself every time it opens. Plex connects over its secure (https) connection.
 
 ## Get the installers (no coding tools needed on your computer)
 
 1. Create a new **private** repository on GitHub and upload everything in this folder.
-2. Open the repo's **Actions** tab → **Build Thuy Nova** → **Run workflow**.
+2. Open the repo's **Actions** tab → **Build The Newspaper** → **Run workflow**.
 3. When it finishes (about 10 minutes), open the run and download:
    - `ThuyCa-macOS` → `.dmg` for Apple silicon (arm64) and Intel (x64)
    - `ThuyCa-Windows` → `.exe` installer
@@ -31,7 +31,7 @@ Sources → **Sign in with Google** in the web app on each device, once. You sta
 Loves, liner notes, pins, listening history, play counts and accent colour sync through one private gist named `thuyca-sync.json`. The newest change wins, and play counts add up across devices. Plex loves (as 5-star ratings) and plays also sync through your Plex server.
 
 ## Android signing
-`build/android-debug.keystore` signs every APK with the same key, so updates install over the old version. Anyone with this repo could sign an app as Thuy Nova, which only matters if you install an APK from somewhere other than your own Releases page.
+`build/android-debug.keystore` signs every APK with the same key, so updates install over the old version. Anyone with this repo could sign an app as The Newspaper, which only matters if you install an APK from somewhere other than your own Releases page.
 
 ## Build on your own machine instead
 ```bash
@@ -45,14 +45,14 @@ npm run android:apk      # → android/app/build/outputs/apk/debug/app-debug.apk
 After editing `www/index.html`, run `npx cap sync android` before rebuilding Android.
 
 ## Plex
-Sources → **Sign in with Plex** opens Plex's own sign-in page; approve "Thuy Nova" and pick your server. Thuy Nova tries the local connection first, then remote, then Plex relay. Songs stream with direct play, and a song is marked played on your server once you've heard 90% of it.
+Sources → **Sign in with Plex** opens Plex's own sign-in page; approve "The Newspaper" and pick your server. The Newspaper tries the local connection first, then remote, then Plex relay. Songs stream with direct play, and a song is marked played on your server once you've heard 90% of it.
 You can also connect manually with your server address (e.g. `http://192.168.1.20:32400`) and an X-Plex-Token.
 
 ## What's inside
 - **Quickplay:** Metro live tiles (now playing flips to show the song), plus recent, pinned and newly added albums
 - **Collection:** artists by album artist (compilations stay together), albums in release order, songs in disc and track order. Search ranks songs, artists and albums, ignores accents and handles typos
 - **Music facts:** a short "//transmission" card with a music fact pops up as you move between sections (turn off in sources)
-- **Theme packs:** Retro Future (default: space-age sunset, chrome lettering, porthole cover), Meta Modern (default: cream poster, marbled planets, arched frame), Meta Night, Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources
+- **Theme packs:** four newspaper styles (Broadsheet is the default; also Magazine, Tabloid and Market Edition) with a masthead, dateline, halftone photos and headline layouts, plus Retro Future, Meta Modern (default: cream poster, marbled planets, arched frame), Meta Night, Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources
 - **Now playing:** giant drifting artist name, visualizer, accent colour taken from the album art, a squircle touch pad (swipe = skip, slide up/down = volume, tap = play/pause, hold = love)
 - **Smart DJ:** learns which artists you play back to back, favours loved songs, brings back songs you haven't heard lately, and keeps the queue topped up
 - **Darkroom:** your own photos drift behind now playing and pulse with the beat. Reveal mode spreads a gallery evenly across one song for client viewings

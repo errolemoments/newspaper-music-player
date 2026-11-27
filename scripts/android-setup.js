@@ -1,4 +1,4 @@
-// Prepares the generated Android project: Thuy Nova icons, black splash, and plain-http access for Plex on your home network.
+// Prepares the generated Android project: The Newspaper icons, black splash, and plain-http access for Plex on your home network.
 const fs = require('fs');
 const path = require('path');
 const res = 'android/app/src/main/res';
@@ -19,4 +19,4 @@ const f = 'android/app/src/main/AndroidManifest.xml';
 let x = fs.readFileSync(f, 'utf8');
 if (!x.includes('usesCleartextTraffic')) x = x.replace('<application', '<application android:usesCleartextTraffic="true"');
 fs.writeFileSync(f, x);
-console.log('Android project ready: Thuy Nova icons and local Plex access');
+console.log('Android project ready: The Newspaper icons and local Plex access');

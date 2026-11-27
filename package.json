@@ -1,8 +1,8 @@
 {
   "name": "thuy-ca",
-  "productName": "Thuy Nova",
-  "version": "1.4.0",
-  "description": "Thuy Nova: a retro-futurist music player for local files and Plex",
+  "productName": "The Newspaper",
+  "version": "1.5.0",
+  "description": "The Newspaper Music Player: your music, laid out like a newspaper. Local files and Plex.",
   "main": "electron/main.js",
   "author": "Errol E",
   "license": "UNLICENSED",
@@ -26,7 +26,7 @@
   },
   "build": {
     "appId": "com.errole.thuyca",
-    "productName": "Thuy Nova",
+    "productName": "The Newspaper",
     "directories": {
       "output": "dist",
       "buildResources": "build"

@@ -1,14 +1,14 @@
 {
-  "name": "Thuy Nova",
-  "short_name": "Thuy Nova",
-  "description": "Water star: a retro-futurist music player for Plex and local music",
+  "name": "The Newspaper Music Player",
+  "short_name": "The Newspaper",
+  "description": "Your music, laid out like a newspaper",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c0a24",
-  "theme_color": "#0c0a24",
+  "background_color": "#f3eee2",
+  "theme_color": "#f3eee2",
   "icons": [
     {
       "src": "icon-192.png",
