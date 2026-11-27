@@ -512,9 +512,15 @@ const ph=tok=>{const h={'Accept':'application/json','X-Plex-Product':'Thuy Ca','
 async function pj(url,opt={},ms=9000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{...opt,signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
 const pmsg=(h)=>{$('#plexMsg').innerHTML=h};
 const blocked=e=>pmsg(CAN_NET?`Couldn't reach Plex (${esc(e.message||e)}). Check that the server is on and this device is on the same network, or try the manual address.`:`This web preview can't reach outside servers, so Plex works in the installed Mac, Windows and Android apps. Local files and the demo work here.`);
-async function plexSignIn(){pmsg('Asking Plex for a sign-in code…');let pin;try{pin=await pj('https://plex.tv/api/v2/pins?strong=true',{method:'POST',headers:ph()})}catch(e){return blocked(e)}
- const url=`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Thuy%20Ca`;
- pmsg(`Approve Thuy Ca in the Plex page that opened. If nothing opened, <a href="${esc(url)}" target="_blank" rel="noopener">open the Plex sign-in page</a>. Waiting…`);try{window.open(url,'_blank')}catch(e){}
+let pinCache=null;
+async function getPin(){if(pinCache&&Date.now()-pinCache.at<10*60e3)return pinCache;const pin=await pj('https://plex.tv/api/v2/pins?strong=true',{method:'POST',headers:ph()});return pinCache={...pin,at:Date.now()}}
+const authUrl=pin=>`https://app.plex.tv/auth#?clientID=${encodeURIComponent(cid)}&code=${encodeURIComponent(pin.code)}&context%5Bdevice%5D%5Bproduct%5D=Thuy%20Ca`;
+function plexSignIn(){
+ // Chrome only opens a new window straight from a tap, so use a code fetched ahead of time when there is one.
+ if(pinCache&&Date.now()-pinCache.at<10*60e3){const pin=pinCache;pinCache=null;let w=null;try{w=window.open(authUrl(pin),'_blank')}catch(e){}waitPin(pin,!w);return}
+ pmsg('Asking Plex for a sign-in code…');getPin().then(pin=>{pinCache=null;waitPin(pin,true)}).catch(blocked)}
+async function waitPin(pin,showButton){const url=authUrl(pin);
+ pmsg((showButton?`<a class="btn hot" style="margin:4px 0 10px" href="${esc(url)}" target="_blank" rel="noopener">Open Plex sign-in</a><br>`:'')+`Approve Thuy Ca on the Plex page, then come back here. ${showButton?'':`If no Plex page opened, <a href="${esc(url)}" target="_blank" rel="noopener">open it here</a>. `}Waiting…`);
  let tok=null;for(let i=0;i<150&&!tok;i++){await sleep(2000);try{const p=await pj(`https://plex.tv/api/v2/pins/${pin.id}`,{headers:ph()});tok=p.authToken}catch(e){}}
  if(!tok)return pmsg('Sign-in timed out. Try again.');
  pmsg('Signed in. Finding your servers…');let res;try{res=await pj('https://plex.tv/api/v2/resources?includeHttps=1&includeRelay=1',{headers:ph(tok)})}catch(e){return blocked(e)}
@@ -792,7 +798,7 @@ $('#pivots').innerHTML=PIV.map(([id,l])=>`<button data-p="${id}">${l}</button>`)
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='home')renderHub();if(id==='collection')renderColl();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id==='home')renderHub();if(id==='collection')renderColl();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
