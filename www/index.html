@@ -1219,7 +1219,7 @@ const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
 function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${l}</button>`).join('')}
 paintPivots();
-function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase())}</label>`).join('')}
+function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase()).replace(/\bdj\b/i,'DJ')}</label>`).join('')}
 document.addEventListener('change',e=>{const c=e.target.closest?.('[data-sec]');if(!c)return;if(c.checked)hideP.delete(c.dataset.sec);else hideP.add(c.dataset.sec);save('pv.hideP',[...hideP]);paintPivots()});
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
