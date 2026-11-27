@@ -50,7 +50,8 @@ You can also connect manually with your server address (e.g. `http://192.168.1.2
 
 ## What's inside
 - **Quickplay:** Metro live tiles (now playing flips to show the song), plus recent, pinned and newly added albums
-- **Collection:** artists with letter tiles (tap one to jump), albums, songs, loved, stories
+- **Collection:** artists by album artist (compilations stay together), albums in release order, songs in disc and track order. Search ranks songs, artists and albums, ignores accents and handles typos
+- **Theme packs:** Metro, Minimal (paper white), Retro Hi-Fi, Arcade (8-bit) and Futurism, in sources
 - **Now playing:** giant drifting artist name, visualizer, accent colour taken from the album art, a squircle touch pad (swipe = skip, slide up/down = volume, tap = play/pause, hold = love)
 - **Smart DJ:** learns which artists you play back to back, favours loved songs, brings back songs you haven't heard lately, and keeps the queue topped up
 - **Darkroom:** your own photos drift behind now playing and pulse with the beat. Reveal mode spreads a gallery evenly across one song for client viewings
