@@ -1,0 +1,78 @@
+{
+  "name": "thuy-ca",
+  "productName": "Thuy Ca",
+  "version": "1.0.0",
+  "description": "Thuy Ca (\"water song\"): a Metro-style music player for local files and Plex",
+  "main": "electron/main.js",
+  "author": "Errol E",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "android:init": "cap add android && node scripts/android-setup.js && cap sync android",
+    "android:sync": "cap sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "@capacitor/cli": "^7.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "electron-updater": "^6.3.9"
+  },
+  "build": {
+    "appId": "com.errole.thuyca",
+    "productName": "Thuy Ca",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "ThuyCa-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "errolemoments",
+        "repo": "thuy-ca"
+      }
+    ],
+    "dmg": {
+      "artifactName": "ThuyCa-${version}-${arch}.${ext}"
+    }
+  },
+  "repository": "https://github.com/errolemoments/thuy-ca"
+}

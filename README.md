@@ -1,0 +1,66 @@
+# Thuy Ca
+
+Thuy Ca ("water song") is a Metro-style music player for your own music: local files and your Plex server. Runs on Mac, Windows and Android from one codebase (`www/index.html`).
+
+## Get the installers (no coding tools needed on your computer)
+
+1. Create a new **private** repository on GitHub and upload everything in this folder.
+2. Open the repo's **Actions** tab → **Build Thuy Ca** → **Run workflow**.
+3. When it finishes (about 10 minutes), open the run and download:
+   - `ThuyCa-macOS` → `.dmg` for Apple silicon (arm64) and Intel (x64)
+   - `ThuyCa-Windows` → `.exe` installer
+   - `ThuyCa-Android` → `ThuyCa.apk`
+4. To publish a proper GitHub Release with all three attached, push a tag: `git tag v1.0.0 && git push --tags`.
+
+### First launch
+- **Mac:** the app isn't code-signed, so right-click it → **Open** → **Open**, or allow it in System Settings → Privacy & Security.
+- **Windows:** SmartScreen will warn about an unknown publisher → **More info** → **Run anyway**.
+- **Android:** open the APK on your phone and allow "install unknown apps" for your browser or file manager.
+
+## Updates
+- **Windows** downloads new versions in the background and asks you to restart.
+- **Mac and Android** check GitHub every few hours (or Sources → Check for updates) and show a bar with a Download button. On Android, open the downloaded APK and it installs over the old one, keeping your data.
+- To publish an update: push a new tag (`git tag v1.0.1 && git push --tags`). The workflow builds everything and creates the release the apps look for.
+- The repo must be **public** for the apps to see releases without a password. Nothing secret is in the code; your Plex and GitHub tokens stay on each device.
+
+## Sync between Mac, PC and Android
+Sources → **Turn on sync**, then paste a GitHub token that can only use gists ("Create the token on GitHub" fills in the right setting). Do this once on each device with a token from the same GitHub account.
+Loves, liner notes, pins, listening history, play counts and accent colour sync through one private gist named `thuyca-sync.json`. The newest change wins, and play counts add up across devices. Plex loves (as 5-star ratings) and plays also sync through your Plex server.
+
+## Android signing
+`build/android-debug.keystore` signs every APK with the same key, so updates install over the old version. Anyone with this repo could sign an app as Thuy Ca, which only matters if you install an APK from somewhere other than your own Releases page.
+
+## Build on your own machine instead
+```bash
+npm install
+npm start                # run the desktop app
+npm run dist:mac         # on a Mac → dist/*.dmg
+npm run dist:win         # on Windows → dist/*.exe
+npm run android:init     # once (needs Android Studio + JDK 21)
+npm run android:apk      # → android/app/build/outputs/apk/debug/app-debug.apk
+```
+After editing `www/index.html`, run `npx cap sync android` before rebuilding Android.
+
+## Plex
+Sources → **Sign in with Plex** opens Plex's own sign-in page; approve "Thuy Ca" and pick your server. Thuy Ca tries the local connection first, then remote, then Plex relay. Songs stream with direct play, and a song is marked played on your server once you've heard 90% of it.
+You can also connect manually with your server address (e.g. `http://192.168.1.20:32400`) and an X-Plex-Token.
+
+## What's inside
+- **Quickplay:** Metro live tiles (now playing flips to show the song), plus recent, pinned and newly added albums
+- **Collection:** artists with letter tiles (tap one to jump), albums, songs, loved, stories
+- **Now playing:** giant drifting artist name, visualizer, accent colour taken from the album art, a squircle touch pad (swipe = skip, slide up/down = volume, tap = play/pause, hold = love)
+- **Smart DJ:** learns which artists you play back to back, favours loved songs, brings back songs you haven't heard lately, and keeps the queue topped up
+- **Darkroom:** your own photos drift behind now playing and pulse with the beat. Reveal mode spreads a gallery evenly across one song for client viewings
+- **Soundtrack fitter:** give it a length (e.g. 4:30 slideshow) and it builds a set that ends on time
+- **Liner notes:** attach a story to any song; it appears whenever that song plays
+- **Rewind:** top songs and artists, minutes listened, and "on this day"
+- **Session timer:** 25-minute focus session or fade-out after 15/45/60 min
+- Lock-screen and media-key controls; keyboard: Space, ←/→ seek, Shift+←/→ skip, ↑/↓ volume, L love, N note, 1–7 switch sections
+- **Backup:** copy your loves, notes and history and paste them on another device
+
+## Ideas for version 2
+- Background playback on Android with the screen off (add a native media-session plugin)
+- Remember local folders between launches on desktop (File System Access handles)
+- Pull your Lightroom/Photo Mechanic picks straight into Darkroom
+- Party mode: guests add songs to the queue from their phones through a QR code
+- Export the fitter's set and photos together as a finished slideshow video
