@@ -1267,7 +1267,7 @@ const PIV=[['home','front page'],['collection','collection'],['now','now playing
 /* choose which sections show in the bar, per device; Now playing, Sources and About always stay */
 const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
-const pivLabel=(id,l)=>S.pack==='comic'&&id==='today'?'the funnies':l;
+const pivLabel=(id,l)=>document.documentElement.dataset.pack==='comic'&&id==='today'?'the funnies':l;
 function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${pivLabel(id,l)}</button>`).join('')}
 paintPivots();
 function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase()).replace(/\bdj\b/i,'DJ')}</label>`).join('')}
