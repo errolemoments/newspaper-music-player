@@ -57,7 +57,7 @@ story += [t, PageBreak()]
 story += section('Section 1', 'Get the app')
 story += [P('The app works on Android phones, Mac, Windows and any web browser. Everything is free.'),
   P('On an Android phone (recommended)', 'h2')]
-story += steps(['Open <b>Chrome</b> and go to <b>errolemoments.github.io/newspaper-music-player</b>.',
+story += steps(['Open <b>Chrome</b> and go to <b>thenewspaperplayer.com</b>.',
   'Tap the <b>three-dot</b> menu, then <b>Add to Home screen</b> (or <b>Install app</b>).',
   'Open The Newspaper from your home screen. It runs full screen like any other app and updates itself every time it opens.'])
 story += tip('This web-app install is the best way on phones with Google’s Advanced Protection turned on, which blocks app files from outside the Play Store.')
@@ -158,7 +158,7 @@ rows = [['Problem', 'Try this'],
 t = Table([[P(a, 'cellb' if i == 0 else 'cellb'), P(b, 'cellb' if i == 0 else 'cell')] for i, (a, b) in enumerate(rows)], colWidths=[2.1*inch, 4.4*inch])
 t.setStyle(TableStyle([('LINEBELOW', (0,0), (-1,0), 1, INK), ('LINEBELOW', (0,1), (-1,-1), 0.4, LINE), ('VALIGN', (0,0), (-1,-1), 'TOP'), ('TOPPADDING', (0,0), (-1,-1), 5), ('BOTTOMPADDING', (0,0), (-1,-1), 5)]))
 story += [t, Spacer(1, 14), P('Privacy', 'h2'),
-  P('Your music and listening history stay on your devices. Google sign-in only syncs your own data to your own account. No ads, no tracking. The full policy is at errolemoments.github.io/newspaper-music-player/privacy.html.'),
+  P('Your music and listening history stay on your devices. Google sign-in only syncs your own data to your own account. No ads, no tracking. The full policy is at thenewspaperplayer.com/privacy.html.'),
   P('With thanks', 'h2'),
   P('Music, stations and stories come from Plex, Audius, the Internet Archive’s Live Music Archive, Radio Browser, SomaFM, Apple’s podcast directory and Wikipedia. Each belongs to its creators.'),
   Spacer(1, 18), P('Made by the editor, ERROLE  ·  errole.com', 'sub')]

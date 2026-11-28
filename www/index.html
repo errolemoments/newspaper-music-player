@@ -1038,7 +1038,7 @@ for(const el of [aL,aR])el.addEventListener('pause',()=>{if(el===A)saveResume()}
  setTimeout(()=>{try{paintNow();paintQueue();paintCtl();$('#npAlbum').textContent='Ready when you are · press play to pick up where you left off'}catch(e){}},50)})();
 addEventListener('offline',()=>toast("You're offline. Your own music files still play."));addEventListener('online',()=>toast('Back online'));
 $('#bShare').onclick=async()=>{const t=S.cur;if(!t)return toast('Play something first');
- const url=t.iaPage||(t.kind==='podcast'&&t.link)||(t.kind==='radio'&&t.home)||'https://errolemoments.github.io/newspaper-music-player/';
+ const url=t.iaPage||(t.kind==='podcast'&&t.link)||(t.kind==='radio'&&t.home)||'https://thenewspaperplayer.com/';
  const text=`${t.live?'Listening to':'Now playing:'} ${t.title}${t.artist?' by '+t.artist:''} on The Newspaper Music Player`;
  try{if(navigator.share)await navigator.share({title:t.title,text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('Copied to share')}}catch(e){}};
 
@@ -1281,7 +1281,7 @@ async function gWrite(out){lastPushed=out;await FB.fs.setDoc(FB.fs.doc(FB.db,'us
 const isG=()=>S.sync?.type==='google';
 
 async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google first');return}if(!CAN_NET){smsg('Sync works in the installed apps.');return}if(syncing)return;
- if(isG()&&!fbUser){if(!IS_PWA){smsg('Google sync works in the web app. Open errolemoments.github.io/newspaper-music-player in Chrome or Edge and install it.');return}try{await fbLoad()}catch(e){smsg("Couldn't load Google sign-in. Check your connection.");return}if(!fbUser){smsg('Tap Sign in with Google to sync.');return}}
+ if(isG()&&!fbUser){if(!IS_PWA){smsg('Google sync works in the web app. Open thenewspaperplayer.com in Chrome or Edge and install it.');return}try{await fbLoad()}catch(e){smsg("Couldn't load Google sign-in. Check your connection.");return}if(!fbUser){smsg('Tap Sign in with Google to sync.');return}}
  syncing=true;smsg('Syncing…');
  try{const txt=isG()?await gRead():await ghRead();mergeRemote(JSON.parse(txt));const out=JSON.stringify(payload());if(out!==txt)await (isG()?gWrite(out):ghWrite(out));
   S.sync.last=Date.now();save('pv.sync',S.sync);const n=Object.keys(S.dstats).length;
@@ -1289,7 +1289,7 @@ async function syncNow(manual){if(!S.sync){if(manual)toast('Sign in with Google 
  catch(e){if(/404/.test(e.message)&&!isG()){S.sync.gist=null;save('pv.sync',S.sync)}
   smsg(/401/.test(e.message)&&!isG()?'GitHub refused the token. Turn sync off and on with a new token.':`Sync didn't finish (${e.code||e.message}). It will try again.`)}finally{syncing=false}}
 function queueSync(){if(!S.sync)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),6000)}
-$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper web app at errolemoments.github.io/newspaper-music-player. Install it from Chrome or Edge on this device too, then sign in there.');return}
+$('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper web app at thenewspaperplayer.com. Install it from Chrome or Edge on this device too, then sign in there.');return}
  if(!FB){smsg('Getting Google sign-in ready… tap again in a moment.');fbLoad().then(()=>smsg('Ready. Tap Sign in with Google.')).catch(()=>smsg("Couldn't load Google sign-in. Check your connection."));return}
  const pr=new FB.au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});smsg('Opening Google…');
  FB.au.signInWithPopup(FB.auth,pr).then(r=>{smsg(`Signed in as ${r.user.email}. Syncing…`)}).catch(e=>{
