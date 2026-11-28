@@ -395,7 +395,9 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
 :root[data-news] header.top{background:var(--bg);padding-top:calc(var(--st) + 8px);border-bottom:0}
 :root[data-news] .brand{display:none}
 :root[data-news] .masthead{display:block;margin:0 max(4vw,16px);text-align:center}
-:root[data-news] .mh-ears{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-bottom:6px}
+:root[data-news] .mh-ears{display:grid;grid-template-columns:minmax(auto,1fr) minmax(0,auto) minmax(auto,1fr);align-items:center;gap:12px;padding-bottom:6px}
+:root[data-news] .mh-title{min-width:0;max-width:100%;overflow:hidden;justify-self:center}
+@media(min-width:601px){:root[data-news] .ear{min-width:118px}}
 :root[data-news] .ear{font:500 11px/1.25 var(--sans);text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--ink);padding:6px 8px;justify-self:start;max-width:170px;text-align:left}
 :root[data-news] .ear b{font:italic 400 13px/1.2 "Playfair Display",serif;text-transform:none;letter-spacing:0}
 :root[data-news] #earR{justify-self:end;text-align:right}
@@ -1233,7 +1235,7 @@ function paintMast(){const d=new Date(),plays=Object.values(MS()).reduce((a,v)=>
  $('#mhVol').textContent=`Vol. I · No. ${plays+1}`;$('#earR').innerHTML=`In this edition<br><b>${S.tracks?.length||0} songs in print</b>`}
 function paintDeco(id){try{paintMast()}catch(e){}}
 const NEWS=['paper','monthly','tabloid','pink','comic'],isNews=id=>NEWS.includes(id);
-function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(isNews(P[0]))document.documentElement.dataset.news='1';else delete document.documentElement.dataset.news;document.documentElement.dataset.pack=P[0];paintDeco(P[0]);try{paintPivots()}catch(e){}
+function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(isNews(P[0]))document.documentElement.dataset.news='1';else delete document.documentElement.dataset.news;document.documentElement.dataset.pack=P[0];paintDeco(P[0]);try{paintPivots()}catch(e){}setTimeout(()=>{try{fitMast()}catch(e){}},60);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=P[4];S.pack=P[0];paintPacks()}
 function paintPacks(){const el=$('#packs');if(!el)return;el.innerHTML=PACKS.map(([id,name,desc,ac,bg,ink,pf,sw])=>`<button class="pk${S.pack===id?' on':''}" data-pack="${id}" style="--pbg:${bg};--pink:${ink};--pf:${pf}"><b>${name}</b><small>${desc}</small><i>${sw.map(c=>`<span style="--sw:${c}"></span>`).join('')}</i></button>`).join('')}
 $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b)return;const P=PACKS.find(p=>p[0]===b.dataset.pack);applyPack(P[0]);save('pv.pack',P[0]);
@@ -1277,6 +1279,12 @@ const PIV=[['home','front page'],['collection','collection'],['now','now playing
 /* choose which sections show in the bar, per device; Now playing, Sources and About always stay */
 const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
+/* shrink the masthead title until it fits its space, on any screen and in any style */
+function fitMast(){const el=document.querySelector('.mh-title');if(!el||!document.documentElement.dataset.news&&!document.documentElement.hasAttribute('data-news'))return;
+ el.style.fontSize='';el.style.transition='none';let size=parseFloat(getComputedStyle(el).fontSize),n=0;
+ while(el.scrollWidth>el.clientWidth+1&&size>18&&n++<40){size*=.95;el.style.fontSize=size+'px'}requestAnimationFrame(()=>{el.style.transition=''})}
+addEventListener('resize',()=>{clearTimeout(window.__fmT);window.__fmT=setTimeout(fitMast,120)});
+document.fonts?.ready?.then(fitMast);setTimeout(fitMast,300);
 const pivLabel=(id,l)=>document.documentElement.dataset.pack==='comic'&&id==='today'?'back issues':l;
 function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${pivLabel(id,l)}</button>`).join('')}
 paintPivots();
@@ -1633,7 +1641,7 @@ new MutationObserver(()=>a11yRows()).observe(document.getElementById('panes'),{c
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.song[role=button]')){e.preventDefault();e.target.click()}});
 $('#seek').setAttribute('aria-valuetext','0:00');
 /* the masthead folds up as you scroll, so phones keep more room for music */
-let foldT=0;window.addEventListener('scroll',()=>{if(foldT)return;foldT=requestAnimationFrame(()=>{foldT=0;document.body.classList.toggle('folded',scrollY>70)})},{passive:true});
+let foldT=0;window.addEventListener('scroll',()=>{if(foldT)return;foldT=requestAnimationFrame(()=>{foldT=0;const was=document.body.classList.contains('folded');document.body.classList.toggle('folded',scrollY>70);if(was!==document.body.classList.contains('folded'))setTimeout(fitMast,280)})},{passive:true});
 
 
 /* ---------- free mixes (Internet Archive netlabels) + curated free stations ---------- */
