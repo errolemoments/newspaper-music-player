@@ -979,18 +979,25 @@ function renderColl(){const el=$('#coll'),q=S.q.trim().toLowerCase();$$('#sub bu
  else{const L=T.filter(t=>S.notes[t.id]);el.innerHTML=L.length?L.map(t=>`<div class="story" style="margin:0 0 14px"><q>${esc(S.notes[t.id].text)}</q><div class="small muted" style="margin-top:8px">${esc(t.title)} · ${esc(t.artist)} · ${new Date(S.notes[t.id].at).toLocaleDateString()}</div><button class="btn slim" style="margin-top:10px" data-playid="${esc(t.id)}">Play it</button></div>`).join(''):'<p class="muted">Liner notes are the stories behind songs: where you first heard it, the wedding it played at, the shoot it soundtracked. Write one from now playing.</p>'}}
 function lev1(a,b){if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0,j=0,e=0;
  while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++}}return e+(la-i)+(lb-j)<=1}
+/* edit distance with an early exit, for typo-tolerant search */
+function levN(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const cur=[i];let best=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(cur[j]<best)best=cur[j]}if(best>max)return max+1;prev=cur}return prev[b.length]}
+const typoOK=(tok,w)=>{const max=tok.length>=7?2:1;return levN(tok,w,max)<=max||(w.length>tok.length&&levN(tok,w.slice(0,tok.length),max)<=max)};
 function tokField(tok,f){if(!f.s)return 0;if(f.s===tok)return 10;if(f.s.startsWith(tok))return 8;if(f.w.includes(tok))return 7;if(f.w.some(w=>w.startsWith(tok)))return 5;if(f.s.includes(tok))return 3;
- if(tok.length>=4&&f.w.some(w=>lev1(tok,w)||(w.length>tok.length&&lev1(tok,w.slice(0,tok.length)))))return 2;return 0}
-function scoreTrack(t,toks){let sum=0;for(const k of toks){const v=Math.max(tokField(k,t._f.t)*1.25,tokField(k,t._f.a),tokField(k,t._f.l)*.95,tokField(k,t._f.x)*.6);if(!v)return 0;sum+=v}
+ if(tok.length>=3&&f.w.some(w=>typoOK(tok,w)))return 2;return 0}
+function scoreTrack(t,toks,soft=0){let sum=0,miss=0;for(const k of toks){const v=Math.max(tokField(k,t._f.t)*1.25,tokField(k,t._f.a),tokField(k,t._f.l)*.95,tokField(k,t._f.x)*.6);if(!v){if(++miss>soft)return 0;continue}sum+=v}
  if(t._f.t.s===toks.join(' '))sum+=8;return sum+(S.loved[t.id]?.5:0)+Math.min(1,(MS()[t.id]?.p||0)/10)}
-function scoreName(name,toks){const f=F(name);let sum=0;for(const k of toks){const v=tokField(k,f);if(!v)return 0;sum+=v}return sum+(f.s===toks.join(' ')?10:0)}
+function scoreName(name,toks,soft=0){const f=F(name);let sum=0,miss=0;for(const k of toks){const v=tokField(k,f);if(!v){if(++miss>soft)return 0;continue}sum+=v}return sum+(f.s===toks.join(' ')?10:0)}
 let qT=null;
+function searchPass(toks,soft){const songs=[];for(const t of S.tracks){const sc=scoreTrack(t,toks,soft);if(sc)songs.push([sc,t])}songs.sort((a,b)=>b[0]-a[0]||a[1].ix-b[1].ix);
+ const am=group(S.tracks,t=>t.aa),arts=[...am.keys()].map(k=>[scoreName(k,toks,soft),k]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,6);
+ const bm=group(S.tracks,t=>t.aa+'\u0000'+t.album),albs=[...bm.keys()].map(k=>{const t=bm.get(k)[0];let sc=0,miss=0;for(const tk of toks){const v=Math.max(tokField(tk,t._f.l)*1.1,tokField(tk,F(t.aa)));if(!v){if(++miss>soft){sc=0;break}continue}sc+=v}return[sc,k]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ return{songs,am,arts,bm,albs}}
 function renderSearch(el,q){const toks=norm(q).split(' ').filter(Boolean);if(!toks.length){el.innerHTML='';return}
- const songs=[];for(const t of S.tracks){const sc=scoreTrack(t,toks);if(sc)songs.push([sc,t])}songs.sort((a,b)=>b[0]-a[0]||a[1].ix-b[1].ix);
- const am=group(S.tracks,t=>t.aa),arts=[...am.keys()].map(k=>[scoreName(k,toks),k]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,6);
- const bm=group(S.tracks,t=>t.aa+'\u0000'+t.album),albs=[...bm.keys()].map(k=>{const t=bm.get(k)[0];let sc=0;for(const tk of toks){const v=Math.max(tokField(tk,t._f.l)*1.1,tokField(tk,F(t.aa)));if(!v){sc=0;break}sc+=v}return[sc,k]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ let R=searchPass(toks,0),close=false;if(!R.songs.length&&!R.arts.length&&!R.albs.length&&toks.length>1){R=searchPass(toks,Math.floor(toks.length/2));close=true}
+ const {songs,am,arts,bm,albs}=R;
  S.keys=[...arts.map(x=>x[1])];S.akeys=albs.map(x=>x[1]);
- let h='<div class="sres">';
+ let h='<div class="sres">'+(close&&(songs.length||arts.length||albs.length)?`<p class="note">No exact match for “${esc(q)}”. Here are the closest.</p>`:'');
  if(arts.length)h+='<h3>artists</h3>'+arts.map(([,k],i)=>`<button class="artist" data-artist="${i}"><span>${esc(k.toLowerCase())}</span><small>${am.get(k).length} song${am.get(k).length===1?'':'s'}</small></button>`).join('');
  if(albs.length)h+='<h3>albums</h3><div class="grid">'+albs.map(([,k],i)=>{const t=bm.get(k)[0];return `<button class="tile" data-salbum="${i}"><img src="${esc(artOf(t))}" alt="" loading="lazy"><b>${esc(t.album||'Singles')}</b><small>${esc(t.aa)}${t.year?' · '+t.year:''}</small></button>`}).join('')+'</div>';
  h+=songs.length?`<h3>songs <span class="muted small">${songs.length}</span></h3>`+songRows(songs.map(x=>x[1]),200):'';
