@@ -1036,12 +1036,14 @@ $('#jump').onclick=e=>{const b=e.target.closest('[data-j]');$('#jump').classList
 
 /* ---------- audio engine ---------- */
 const aL=new Audio(),aR=new Audio();aL.preload=aR.preload='auto';let A=aL,ctx=null,an=null,fbin=null,tok=0;
-function ensureCtx(){if(ctx){if(ctx.state==='suspended')ctx.resume();return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination)}catch(e){ctx=null}}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function ensureCtx(){if(IOS)return;if(ctx){if(ctx.state!=='running')ctx.resume().catch(()=>{});return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination);ctx.onstatechange=()=>{if(ctx.state!=='running'&&S.want&&!document.hidden)ctx.resume().catch(()=>{})}}catch(e){ctx=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 const applyVol=()=>{aL.volume=aR.volume=Math.max(0,Math.min(1,S.vol*S.fade))};applyVol();
 function playList(list,i){if(!list?.length)return;S.resumePending=false;S.dj=null;S.mixKey=null;S.mixQ=null;S.queue=list.slice();S.qi=Math.max(0,i);playAt(S.qi)}
 function prepSrc(t){if(t.src)return t.src;if(t.kind==='local'){t.src=URL.createObjectURL(t.file);return t.src}return null}
 function prepNext(){const n=S.queue[S.qi+1];if(n&&n.kind==='demo'&&!n.src&&!n.rendering){n.rendering=1;renderDemo(n.gen).then(u=>{n.src=u}).catch(()=>{}).finally(()=>{n.rendering=0})}}
-async function playAt(i){const t=S.queue[i];if(!t)return;S.qi=i;ensureCtx();const my=++tok;S.cur=t;S.counted=false;S.scrobbled=false;S.lastT=0;S.want=true;
+async function playAt(i){const t=S.queue[i];if(!t)return;S.qi=i;ensureCtx();const my=++tok;S.cur=t;S.counted=false;S.scrobbled=false;S.lastT=0;S.want=true;lastPos=0;lastAdv=Date.now();
  const el=['plex','radio','podcast','mix'].includes(t.kind)?aR:aL;if(A!==el)A.pause();A=el;let src=prepSrc(t);
  if(!src){paintNow();$('#npAlbum').textContent='Composing…';try{src=t.src=await renderDemo(t.gen)}catch(e){toast('This song could not be prepared');return}if(my!==tok)return}
  // start playback before any other work, so phones allow it to continue on its own in the background
@@ -1059,10 +1061,19 @@ function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==
  let n=S.shuffle&&!S.dj?Math.floor(Math.random()*S.queue.length):S.qi+1;if(n>=S.queue.length){if(S.repeat===1)n=0;else if(load('pv.keepgo',true)&&!['radio','podcast','mix'].includes(S.cur?.kind)){const more=continuation();if(!more.length){S.want=false;A.pause();return}S.queue.push(...more);toast('Keeps playing: '+(more[0].aa===S.cur?.aa?'more from '+more[0].aa:'Smart DJ picks'))}else{S.want=false;A.pause();return}}
  if(auto&&S.queue[n]?.kind==='podcast'){while(n<S.queue.length-1&&S.podPos[S.queue[n].id]?.done)n++}playAt(n)}
 function prev(){if(A.currentTime>4){A.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
+/* self-healing playback: a dropped stream reconnects and carries on from the same second */
+let lastPos=0,lastAdv=Date.now(),recN=0,recFor=null,recAt=0;
+function tryRecover(why){const t=S.cur,el=A;if(!t||!S.want||!el.src||el.src.startsWith('blob:')||el.src.startsWith('data:'))return false;
+ if(recFor!==t.id){recFor=t.id;recN=0}if(recN>=3)return false;recN++;const at=t.live?0:Math.max(0,lastPos-1);recAt=at;
+ const base=el.src.replace(/([?&])np_r=\d+&?/,'$1').replace(/[?&]$/,'');const fresh=base+(base.includes('?')?'&':'?')+'np_r='+Date.now();
+ if(recN===1)toast('Connection hiccup. Picking up where it left off…');
+ setTimeout(()=>{if(S.cur!==t||A!==el)return;lastAdv=Date.now();try{el.src=fresh;el.load();if(at>1)el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){}},{once:true});el.play().catch(()=>{})}catch(e){}},600*recN);return true}
 for(const el of [aL,aR]){
  el.addEventListener('play',paintCtl);el.addEventListener('pause',paintCtl);
- el.addEventListener('ended',()=>{if(el===A){if(S.cur?.kind==='podcast'){savePodPos(S.cur.id,{p:0,done:1,t:Date.now(),e:epMeta(S.cur)});queueSync()}countPlay(true);next(true)}});
- el.addEventListener('error',()=>{if(el!==A||!el.src||el.src.startsWith('data:audio/wav'))return;S.errRun=(S.errRun||0)+1;
+ el.addEventListener('timeupdate',()=>{if(el!==A)return;const c=el.currentTime;if(Math.abs(c-lastPos)>.15)lastAdv=Date.now();lastPos=c;if(recN&&c>recAt+15)recN=0});
+ el.addEventListener('loadstart',()=>{if(el===A)lastAdv=Date.now()});
+ el.addEventListener('ended',()=>{if(el===A){const t=S.cur;if(t&&!t.live&&t.dur>30&&lastPos<t.dur-8&&tryRecover('ended early'))return;if(S.cur?.kind==='podcast'){savePodPos(S.cur.id,{p:0,done:1,t:Date.now(),e:epMeta(S.cur)});queueSync()}countPlay(true);next(true)}});
+ el.addEventListener('error',()=>{if(el!==A||!el.src||el.src.startsWith('data:audio/wav'))return;if(navigator.onLine&&tryRecover('error'))return;S.errRun=(S.errRun||0)+1;
   if(S.errRun>=5||!navigator.onLine){S.want=false;paintCtl();toast(navigator.onLine?"Several songs in a row wouldn't play. Try another mix or station.":"You're offline. Your own music files still play.");S.errRun=0;return}
   toast('Could not play '+(S.cur?.title||'that song')+', skipping');setTimeout(()=>next(true),800)});
  el.addEventListener('playing',()=>{if(el===A)S.errRun=0});
@@ -1080,6 +1091,8 @@ function stat(t){mCache=null;return S.stats[t.id]||(S.stats[t.id]={p:0,s:0,n:t.t
 function countPlay(){if(S.counted||!S.cur||S.cur.live)return;S.counted=true;const t=S.cur,st=stat(t);st.p++;st.l=Date.now();st.n=t.title;st.a=t.artist;
  S.hist.push({id:t.id,n:t.title,a:t.artist,t:Date.now(),d:DEV});if(S.hist.length>3000)S.hist.splice(0,S.hist.length-3000);saveStats();save('pv.hist',S.hist);queueSync()}
 setInterval(saveStats,15000);
+setInterval(()=>{if(!S.want||!S.cur||A.paused||A.ended||!A.src)return;if(Date.now()-lastAdv>12000&&A.readyState<3)tryRecover('stalled')},3000);
+addEventListener('online',()=>{if(S.want&&S.cur&&(A.paused||A.readyState<3)){recN=0;tryRecover('back online')}});
 /* pick up where you left off: remembers the queue and spot for streams, mixes, podcasts and Plex */
 const RESUMABLE=['radio','podcast','mix','plex'];
 function saveResume(){try{if(!S.cur||!RESUMABLE.includes(S.cur.kind))return;const a=Math.max(0,S.qi-5),q=S.queue.slice(a,a+60).filter(x=>RESUMABLE.includes(x.kind)).map(({blob,file,...x})=>x);
