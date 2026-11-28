@@ -1485,7 +1485,21 @@ S.subs=load('pv.subs',[]);S.podPos=load('pv.podpos',{});S.rate=load('pv.rate',1)
 function jsonp(url,ms=12000){return new Promise((res,rej)=>{const cb='__np'+Math.random().toString(36).slice(2,9);const sc=document.createElement('script');
  const done=()=>{clearTimeout(tm);delete window[cb];sc.remove()};const tm=setTimeout(()=>{done();rej(new Error('timeout'))},ms);
  window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej(new Error('network'))};sc.src=url+'&callback='+cb;document.head.appendChild(sc)})}
-async function itunes(path){const u='https://itunes.apple.com/'+path;try{return await pj(u,{},12000)}catch(e){return jsonp(u)}}
+/* Apple allows roughly 20 searches a minute per network: remember answers for 15 minutes and back off for 5 after a refusal */
+const itCache=new Map();let appleRest=0;
+async function itunes(path){const u='https://itunes.apple.com/'+path,hit=itCache.get(u);if(hit&&Date.now()-hit.t<15*60e3)return hit.d;
+ const isSearch=path.startsWith('search');if(isSearch&&Date.now()<appleRest)throw new Error('apple-rest');
+ let d;try{d=await pj(u,{},12000)}catch(e){if(/HTTP 403|HTTP 429/.test(e.message)&&isSearch){appleRest=Date.now()+5*60e3;throw e}d=await jsonp(u)}
+ itCache.set(u,{t:Date.now(),d});if(itCache.size>300)itCache.delete(itCache.keys().next().value);return d}
+/* backup podcast directory (fyyd, free and open) for when Apple's search is busy */
+const FY='https://api.fyyd.de/0.2';
+const fyShow=x=>({id:'fy:'+x.id,fy:x.id,name:x.title||'',author:x.author||'',art:x.imgURL||x.thumbImageURL||''});
+const fyEp=(x,show)=>({id:'fye:'+x.id,kind:'podcast',title:x.title||'Episode',artist:show?.name||'',aa:show?.name||'Podcast',album:'Podcast',src:x.enclosure,art:x.imgURL||show?.art||null,dur:+x.duration||0,date:x.pubdate,desc:(x.description||'').replace(/<[^>]+>/g,'').slice(0,600),showId:'fy:'+x.podcast_id});
+async function fySearch(q,mode){const [a,b]=await Promise.all([mode!=='eps'?pj(`${FY}/search/podcast?term=${encodeURIComponent(q)}&count=${mode==='shows'?40:12}`,{},12000).catch(()=>({data:[]})):{data:[]},
+ mode!=='shows'?pj(`${FY}/search/episode?title=${encodeURIComponent(q)}&count=${mode==='eps'?60:20}`,{},12000).catch(()=>({data:[]})):{data:[]}]);
+ return{shows:(a.data||[]).filter(x=>x.xmlURL||x.id).map(fyShow),eps:(b.data||[]).filter(x=>x.enclosure).map(x=>fyEp(x))}}
+async function fyEpisodes(show){const r=await pj(`${FY}/podcast/episodes?podcast_id=${show.fy}&count=200`,{},15000);const d=r.data||{};
+ const sh={...show,name:d.title||show.name,author:d.author||show.author,art:d.imgURL||show.art};return{show:sh,eps:(d.episodes||[]).filter(x=>x.enclosure).map(x=>fyEp(x,sh))}}
 const epTrack=e=>({id:'pod:'+e.trackId,kind:'podcast',title:e.trackName||'Episode',artist:e.collectionName||'',aa:e.collectionName||'Podcast',album:'Podcast',src:e.episodeUrl,
  art:e.artworkUrl600||e.artworkUrl160||e.artworkUrl100||null,dur:(e.trackTimeMillis||0)/1000,date:e.releaseDate,desc:(e.shortDescription||e.description||'').replace(/<[^>]+>/g,''),showId:e.collectionId});
 const showOf=r=>({id:r.collectionId,name:r.collectionName,author:r.artistName,art:r.artworkUrl600||r.artworkUrl100});
@@ -1507,13 +1521,15 @@ function paintShowEps(){const box=$('#pEpList');if(!box)return;const w=words(pEQ
  $('#pCount').textContent=`${L.length} of ${pAll.length} episodes${pEQ?` matching “${pEQ}”`:''}${pUnplayed?' · unplayed':''}`;
  box.innerHTML=L.length?epRows(L,'show'):`<p class="muted">${pEQ?`No episodes match “${esc(pEQ)}”.`:'Nothing here. You have played every episode.'}</p>`}
 /* look further back in a show: Apple's search can find older episodes the first 200 don't include */
-async function moreShowMatches(q){if(!pView||q.length<3)return;const my=++pExtraTok;try{const r=await itunes(`search?media=podcast&entity=podcastEpisode&limit=200&term=${encodeURIComponent(pView.name+' '+q)}`);
+async function moreShowMatches(q){if(!pView||pView.fy||q.length<3)return;const my=++pExtraTok;try{const r=await itunes(`search?media=podcast&entity=podcastEpisode&limit=200&term=${encodeURIComponent(pView.name+' '+q)}`);
  if(my!==pExtraTok||!pView)return;const have=new Set(pAll.map(t=>t.id));const add=(r.results||[]).filter(x=>x.collectionId===pView.id&&x.episodeUrl).map(epTrack).filter(t=>!have.has(t.id));if(add.length){pAll.push(...add);paintShowEps()}}catch(e){}}
 let podTok=0;async function renderPods(){const el=$('#pods'),q=$('#pQ').value.trim(),my=++podTok;paintPMode();
  if(!CAN_NET){el.innerHTML='<p class="muted">Podcasts play in the installed app.</p>';return}
- if(pView){el.innerHTML='<p class="muted">Opening…</p>';try{const r=await itunes(`lookup?id=${pView.id}&media=podcast&entity=podcastEpisode&limit=200`);if(my!==podTok||!pView)return;const res=r.results||[];const sh=res.find(x=>x.wrapperType==='track')||{};
+ if(pView){el.innerHTML='<p class="muted">Opening…</p>';try{let sh={},show;
+   if(pView.fy){const f=await fyEpisodes(pView);if(my!==podTok||!pView)return;pAll=f.eps;show=f.show}
+   else{const r=await itunes(`lookup?id=${pView.id}&media=podcast&entity=podcastEpisode&limit=200`);if(my!==podTok||!pView)return;const res=r.results||[];sh=res.find(x=>x.wrapperType==='track')||{};
    pAll=res.filter(x=>x.wrapperType==='podcastEpisode'&&x.episodeUrl).map(epTrack);
-   const show={...pView,...(sh.collectionId?showOf(sh):{})};pView=show;const fol=S.subs.some(x=>x.id===show.id),sk=+(load('pv.pskip',{})[show.id]||0);pEQ='';pUnplayed=false;
+   show={...pView,...(sh.collectionId?showOf(sh):{})}}pView=show;const fol=S.subs.some(x=>x.id===show.id),sk=+(load('pv.pskip',{})[show.id]||0);pEQ='';pUnplayed=false;
    el.innerHTML=`<button class="back" data-pback>‹ back</button><div class="phero"><img src="${esc(show.art||'')}" alt=""><div><div class="hero-name" style="font-size:clamp(28px,5vw,52px)">${esc(show.name)}</div><div class="meta">${esc(show.author||'')}${sh.primaryGenreName?' · '+esc(sh.primaryGenreName):''}</div><div class="row" style="margin-top:12px"><button class="btn hot" data-pnew>Play newest</button><button class="btn" data-pold>Start from the first</button><button class="btn" data-pfol>${fol?'Following':'Follow'}</button></div></div></div>
     <div class="pctl"><input type="search" id="pEQ" placeholder="Search episodes in this show" aria-label="Search episodes in this show" autocomplete="off">
     <button class="chip" data-psort aria-pressed="false">${pSort==='old'?'Oldest first':'Newest first'}</button><button class="chip" data-punp aria-pressed="false">Unplayed only</button>
@@ -1523,10 +1539,17 @@ let podTok=0;async function renderPods(){const el=$('#pods'),q=$('#pQ').value.tr
    $('#pEQ').oninput=e=>{pEQ=e.target.value.trim();paintShowEps();clearTimeout(pEqT);pEqT=setTimeout(()=>moreShowMatches(pEQ),600)};
    $('#pSkipSel').onchange=e=>{const m=load('pv.pskip',{});const v=+e.target.value;if(v)m[show.id]=v;else delete m[show.id];save('pv.pskip',m);toast(v?`Every episode starts ${v<60?v+' seconds':v/60+' minute'+(v>60?'s':'')} in`:'Intro skip off')}}
   catch(e){if(my!==podTok)return;el.innerHTML=`<button class="back" data-pback>‹ back</button><p class="muted">Couldn't load this show. Check your connection and try again.</p>`}return}
- if(q){el.innerHTML='<p class="muted">Searching every podcast…</p>';try{const wantS=pMode!=='eps',wantE=pMode!=='shows';
-   const [a,b]=await Promise.all([wantS?itunes(`search?media=podcast&entity=podcast&limit=${pMode==='shows'?50:12}&term=${encodeURIComponent(q)}`):{results:[]},wantE?itunes(`search?media=podcast&entity=podcastEpisode&limit=${pMode==='eps'?100:25}&term=${encodeURIComponent(q)}`):{results:[]}]);
-   if(my!==podTok||$('#pQ').value.trim()!==q)return;pShows=(a.results||[]).map(showOf);const eps=(b.results||[]).filter(x=>x.episodeUrl).map(epTrack);
-   el.innerHTML=(pShows.length?'<h3>shows</h3>'+showTiles(pShows,'search'):'')+(eps.length?`<h3>episodes</h3>`+epRows(eps,'search'):'')+(!pShows.length&&!eps.length?'<p class="muted">Nothing matches that. Try other words, a guest’s name or a topic.</p>':'')}
+ if(q){el.innerHTML='<p class="muted">Searching every podcast…</p>';try{const wantS=pMode!=='eps',wantE=pMode!=='shows';let eps,backup=false;
+   /* search two directories at once (Apple Podcasts and the open fyyd directory) and merge them */
+   const appleP=Promise.all([wantS?itunes(`search?media=podcast&entity=podcast&limit=${pMode==='shows'?50:12}&term=${encodeURIComponent(q)}`):{results:[]},wantE?itunes(`search?media=podcast&entity=podcastEpisode&limit=${pMode==='eps'?100:25}&term=${encodeURIComponent(q)}`):{results:[]}])
+    .then(([a,b])=>({shows:(a.results||[]).map(showOf),eps:(b.results||[]).filter(x=>x.episodeUrl).map(epTrack)})).catch(()=>null);
+   const [ap,fy]=await Promise.all([appleP,fySearch(q,pMode).catch(()=>null)]);backup=!ap;
+   if(!ap&&!fy)throw new Error('none');
+   const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'');const sSeen=new Set(),eSeen=new Set();
+   pShows=[...(ap?.shows||[]),...(fy?.shows||[])].filter(x=>{const k=nk(x.name)+'|'+nk(x.author);if(!x.name||sSeen.has(k)||sSeen.has(nk(x.name)))return false;sSeen.add(k);sSeen.add(nk(x.name));return true}).slice(0,pMode==='shows'?60:16);
+   eps=[...(ap?.eps||[]),...(fy?.eps||[])].filter(x=>{const k=nk(x.title)+'|'+nk(x.aa);if(eSeen.has(k)||(x.src&&eSeen.has(x.src)))return false;eSeen.add(k);if(x.src)eSeen.add(x.src);return true}).slice(0,pMode==='eps'?120:30);
+   if(my!==podTok||$('#pQ').value.trim()!==q)return;
+   el.innerHTML=(pShows.length?'<h3>shows</h3>'+showTiles(pShows,'search'):'')+(eps.length?`<h3>episodes</h3>`+epRows(eps,'search'):'')+(!pShows.length&&!eps.length?'<p class="muted">Nothing matches that. Try other words, a guest’s name or a topic.</p>':'')+`<p class="note">${backup?'Apple Podcasts is busy right now, so these come from the open fyyd directory.':'Searched Apple Podcasts and the open fyyd directory.'}</p>`}
   catch(e){if(my!==podTok)return;el.innerHTML=`<p class="muted">Podcast search isn't reachable right now. Check your connection and try again.</p>`}return}
  pShows=S.subs.slice();
  const cont=Object.entries(S.podPos).filter(([,v])=>v.e&&!v.done&&v.p>30&&(!v.d||v.p<v.d-30)).sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(([k,v])=>fromMeta(k,v.e));
@@ -1537,7 +1560,7 @@ let podTok=0;async function renderPods(){const el=$('#pods'),q=$('#pQ').value.tr
    <div class="row"><label class="btn hot" for="opmlIn" tabindex="0" role="button">Import OPML file</label><input type="file" id="opmlIn" accept=".opml,.xml,text/xml,text/x-opml,application/xml" hidden>${S.subs.length?'<button class="btn" data-opmlout>Export my shows</button>':''}</div><p class="status" id="opmlMsg" aria-live="polite"></p></div>`;
  paintDisc();
  if(cont.length)$('#pCont').innerHTML=epRows(cont,'cont');
- if(pShows.length){try{const lists=await Promise.all(pShows.slice(0,15).map(sh=>itunes(`lookup?id=${sh.id}&media=podcast&entity=podcastEpisode&limit=5`).then(r=>(r.results||[]).filter(x=>x.wrapperType==='podcastEpisode'&&x.episodeUrl).map(epTrack)).catch(()=>[])));
+ if(pShows.length){try{const lists=await Promise.all(pShows.slice(0,15).map(sh=>sh.fy?fyEpisodes(sh).then(f=>f.eps.sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5)).catch(()=>[]):itunes(`lookup?id=${sh.id}&media=podcast&entity=podcastEpisode&limit=5`).then(r=>(r.results||[]).filter(x=>x.wrapperType==='podcastEpisode'&&x.episodeUrl).map(epTrack)).catch(()=>[])));
    const eps=lists.flat().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,30);pickedForYou();const box=$('#pLatest');if(my===podTok&&box&&!$('#pQ').value.trim()&&!pView)box.innerHTML=eps.length?epRows(eps,'latest'):'<p class="muted">No recent episodes.</p>'}catch(e){}}}
 /* discover: Apple's top shows, overall and by category */
 const PGEN=[['','Top shows'],['1489','News'],['1488','True crime'],['1303','Comedy'],['1324','Society & culture'],['1321','Business'],['1545','Sports'],['1487','History'],['1512','Health & fitness'],['1318','Technology'],['1533','Science'],['1309','TV & film'],['1310','Music'],['1304','Education'],['1305','Kids & family'],['1314','Religion'],['1483','Fiction'],['1502','Leisure']];
@@ -1548,7 +1571,7 @@ async function topShows(g,n=30){const k=g+'|'+n;if(discCache[k])return discCache
 async function paintDisc(){const chips=$('#pGen'),box=$('#pDisc');if(!chips||!box)return;chips.innerHTML=PGEN.map(([g,n])=>`<button class="chip" data-pgen="${g}" aria-pressed="${g===pGen}">${esc(n)}</button>`).join('');
  const g=pGen;try{const L=await topShows(g);if(g!==pGen||!$('#pDisc'))return;$('#pDisc').innerHTML=L.length?showTiles(L,'disc'):'<p class="muted">Nothing here right now.</p>'}catch(e){if($('#pDisc'))$('#pDisc').innerHTML='<p class="muted">The top shows couldn\'t load just now.</p>'}}
 /* picked for you: top shows in the categories you follow most, minus what you already follow */
-async function pickedForYou(){const box=$('#pPicked');if(!box||!S.subs.length)return;try{const look=await itunes(`lookup?id=${S.subs.slice(0,20).map(x=>x.id).join(',')}&entity=podcast`);
+async function pickedForYou(){const box=$('#pPicked');if(!box||!S.subs.length)return;try{const ids=S.subs.filter(x=>!x.fy).slice(0,20).map(x=>x.id);if(!ids.length)return;const look=await itunes(`lookup?id=${ids.join(',')}&entity=podcast`);
  const cnt={};for(const r of look.results||[])for(const gid of (r.genreIds||[]).filter(x=>x!=='26'))cnt[gid]=(cnt[gid]||0)+1;
  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);if(!top.length)return;const have=new Set(S.subs.map(x=>x.id));
  const lists=await Promise.all(top.map(g=>topShows(g,25).catch(()=>[])));const seen=new Set(),out=[];
@@ -1568,20 +1591,20 @@ async function importOPML(file){const msg=t=>{if($('#opmlMsg'))$('#opmlMsg').tex
  await Promise.all([work(),work(),work(),work()]);save('pv.subs',S.subs);S.meta.subs=Date.now();save('pv.meta',S.meta);queueSync();
  msg(`Done. Added ${added} show${added===1?'':'s'}${already?`, ${already} already followed`:''}.${missed.length?` Couldn't find ${missed.length}: ${missed.slice(0,6).join(', ')}${missed.length>6?'…':''}. Search for those above.`:''}`);
  toast(`Imported ${added} show${added===1?'':'s'}`);const keep=$('#opmlMsg').textContent;await renderPods();if($('#opmlMsg'))$('#opmlMsg').textContent=keep}
-async function exportOPML(){toast('Preparing your list…');let look={results:[]};try{look=await itunes(`lookup?id=${S.subs.map(x=>x.id).join(',')}&entity=podcast`)}catch(e){}
+async function exportOPML(){toast('Preparing your list…');let look={results:[]};try{look=await itunes(`lookup?id=${S.subs.filter(x=>!x.fy).map(x=>x.id).join(',')}&entity=podcast`)}catch(e){}
  const x=t=>String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
  const body=(look.results||[]).filter(r=>r.feedUrl).map(r=>`    <outline type="rss" text="${x(r.collectionName)}" title="${x(r.collectionName)}" xmlUrl="${x(r.feedUrl)}"/>`).join('\n');
  const opml=`<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>The Newspaper podcasts</title></head>\n  <body>\n${body}\n  </body>\n</opml>\n`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([opml],{type:'text/x-opml'}));a.download='the-newspaper-podcasts.opml';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('label[for=opmlIn]')){e.preventDefault();$('#opmlIn').click()}});
 document.addEventListener('change',e=>{if(e.target.id==='opmlIn'&&e.target.files?.[0]){importOPML(e.target.files[0]);e.target.value=''}});
-$('#pQ').oninput=()=>{pView=null;clearTimeout(pqT);pqT=setTimeout(renderPods,450)};
+$('#pQ').oninput=()=>{pView=null;clearTimeout(pqT);const v=$('#pQ').value.trim();pqT=setTimeout(renderPods,v&&v.length<2?1200:750)};
 $('#pMode').onclick=e=>{const b=e.target.closest('[data-pmode]');if(!b)return;pMode=b.dataset.pmode;save('pv.pMode',pMode);renderPods()};
 $('#pods').onclick=e=>{if(e.target.closest('[data-pback]')){pView=null;renderPods();return}
  const pg=e.target.closest('[data-pgen]');if(pg){pGen=pg.dataset.pgen;save('pv.pGen',pGen);paintDisc();return}
  if(e.target.closest('[data-opmlout]')){exportOPML();return}
  const sh=e.target.closest('[data-show]');if(sh){pView=(showLists[sh.dataset.sl]||pShows)[+sh.dataset.show];window.scrollTo(0,0);renderPods();return}
- if(e.target.closest('[data-pfol]')){const i=S.subs.findIndex(x=>x.id===pView.id);if(i>=0)S.subs.splice(i,1);else S.subs.unshift({id:pView.id,name:pView.name,author:pView.author,art:pView.art});save('pv.subs',S.subs);S.meta.subs=Date.now();save('pv.meta',S.meta);queueSync();e.target.closest('[data-pfol]').textContent=i>=0?'Follow':'Following';toast(i>=0?'Unfollowed':'Following '+pView.name);return}
+ if(e.target.closest('[data-pfol]')){const i=S.subs.findIndex(x=>x.id===pView.id);if(i>=0)S.subs.splice(i,1);else S.subs.unshift({id:pView.id,name:pView.name,author:pView.author,art:pView.art,...(pView.fy?{fy:pView.fy}:{})});save('pv.subs',S.subs);S.meta.subs=Date.now();save('pv.meta',S.meta);queueSync();e.target.closest('[data-pfol]').textContent=i>=0?'Follow':'Following';toast(i>=0?'Unfollowed':'Following '+pView.name);return}
  if(e.target.closest('[data-psort]')){pSort=pSort==='old'?'new':'old';save('pv.pSort',pSort);e.target.closest('[data-psort]').textContent=pSort==='old'?'Oldest first':'Newest first';paintShowEps();return}
  const up=e.target.closest('[data-punp]');if(up){pUnplayed=!pUnplayed;up.setAttribute('aria-pressed',pUnplayed);paintShowEps();return}
  if(e.target.closest('[data-pnew]')){const L=pAll.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));if(L.length){playList(L,0);go('now')}return}
