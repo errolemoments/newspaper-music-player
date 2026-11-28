@@ -1,7 +1,7 @@
 {
   "name": "newspaper-music-player",
   "productName": "The Newspaper",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "description": "The Newspaper Music Player: your music, laid out like a newspaper. Local files and Plex.",
   "main": "electron/main.js",
   "author": "Errol E",

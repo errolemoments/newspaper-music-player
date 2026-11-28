@@ -955,8 +955,8 @@ const cmp=(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base',numeric:true});
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const F=x=>{const n=norm(x);return{s:n,w:n?n.split(' '):[]}};
 function albumYear(){const y={};for(const t of S.tracks)if(t.year){const k=t.aa+'\u0000'+t.album;y[k]=Math.min(y[k]||9999,t.year)}return y}
-function rebuild(){/* the same song in local files and Plex shows once (the Plex copy keeps ratings in sync) */const ck=t=>[t.aa||t.artist,t.album,t.title].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'')).join('|');
- const inPlex=new Set(S.plexT.map(ck));const all=[...(S.demoOn?demoTracks:[]),...S.local.filter(t=>!inPlex.has(ck(t))),...S.plexT];for(const t of all){t.aa=t.aa||t.artist;t.disc=t.disc||1}S.tracks=all;const Y=albumYear();
+function rebuild(){const demoNow=S.demoOn&&!S.plexT.length&&!S.local.length;/* the same song in local files and Plex shows once (the Plex copy keeps ratings in sync) */const ck=t=>[t.aa||t.artist,t.album,t.title].map(x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'')).join('|');
+ const inPlex=new Set(S.plexT.map(ck));const all=[...(demoNow?demoTracks:[]),...S.local.filter(t=>!inPlex.has(ck(t))),...S.plexT];for(const t of all){t.aa=t.aa||t.artist;t.disc=t.disc||1}S.tracks=all;const Y=albumYear();
  S.tracks.sort((a,b)=>cmp(a.aa,b.aa)||((Y[a.aa+'\u0000'+a.album]||9999)-(Y[b.aa+'\u0000'+b.album]||9999))||cmp(a.album,b.album)||(a.disc-b.disc)||(a.no-b.no)||cmp(a.title,b.title));
  S.tracks.forEach((t,i)=>{t.ix=i;t._f={t:F(t.title),a:F(t.artist+(t.aa!==t.artist?' '+t.aa:'')),l:F(t.album),x:F((t.year||'')+' '+(S.notes[t.id]?.text||''))}});
  S.byId=new Map(S.tracks.map(t=>[t.id,t]));if(isNews(S.pack))try{paintMast()}catch(e){}const src=[S.plexT.length&&'plex',S.local.length&&'local',S.demoOn&&'demo'].filter(Boolean);$('#srcLabel').textContent=`${S.tracks.length} songs · ${src.join(' + ')||'no sources'}`;
@@ -1035,8 +1035,9 @@ function openJump(){const has=new Set($$('#coll [data-letter]').map(x=>x.dataset
 $('#jump').onclick=e=>{const b=e.target.closest('[data-j]');$('#jump').classList.remove('on');if(b){const t=document.getElementById('L-'+(b.dataset.j==='#'?'num':b.dataset.j));if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-150})}};
 
 /* ---------- audio engine ---------- */
-const aL=new Audio(),aR=new Audio();aL.preload=aR.preload='auto';let A=aL,ctx=null,an=null,fbin=null,tok=0;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* iPhone and iPad only let a player that you started keep going on its own, so there we use one player for everything */
+const aL=new Audio(),aR=IOS?aL:new Audio();aL.preload=aR.preload='auto';const AUDIOS=[...new Set([aL,aR])];let A=aL,ctx=null,an=null,fbin=null,tok=0;
 function ensureCtx(){if(IOS)return;if(ctx){if(ctx.state!=='running')ctx.resume().catch(()=>{});return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination);ctx.onstatechange=()=>{if(ctx.state!=='running'&&S.want&&!document.hidden)ctx.resume().catch(()=>{})}}catch(e){ctx=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 const applyVol=()=>{aL.volume=aR.volume=Math.max(0,Math.min(1,S.vol*S.fade))};applyVol();
@@ -1052,9 +1053,9 @@ async function playAt(i){const t=S.queue[i];if(!t)return;S.qi=i;ensureCtx();cons
  try{await pr}catch(e){if(e.name==='NotAllowedError'){S.want=false;paintCtl();toast('Tap play to continue')}}}
 function continuation(){const t=S.cur;if(!t)return[];const inQ=new Set(S.queue.map(x=>x.id)),out=[];
  for(let i=(t.ix??-1)+1;i<S.tracks.length;i++){const x=S.tracks[i];if(x.aa!==t.aa)break;if(!inQ.has(x.id))out.push(x);if(out.length>=40)break}
- if(out.length)return out;const dj=djPick(t,12);if(dj.length)return dj;
- // everything has already played: start a fresh shuffled round
- return S.tracks.filter(x=>x.id!==t.id).sort(()=>Math.random()-.5).slice(0,25)}
+ if(out.length)return out;const same=x=>(x.kind==='plex')===(t.kind==='plex');const dj=djPick(t,30).filter(same).slice(0,12);if(dj.length)return dj;
+ // everything has already played: start a fresh shuffled round from the same source
+ let pool=S.tracks.filter(x=>x.id!==t.id&&same(x));if(!pool.length)pool=S.tracks.filter(x=>x.id!==t.id);return pool.sort(()=>Math.random()-.5).slice(0,25)}
 function toggle(){if(!S.cur){const L=S.tracks;if(L.length)playList(L,0);return}ensureCtx();if(S.resumePending){S.resumePending=false;const at=S.resumeAt;const k=S.mixKey,q=S.mixQ;playAt(S.qi).then(()=>{S.mixKey=k;S.mixQ=q;if(at>5&&S.cur?.kind!=='podcast')A.addEventListener('loadedmetadata',()=>{try{A.currentTime=at}catch(e){}},{once:true})});return}if(A.paused){S.want=true;A.play().catch(()=>{})}else{S.want=false;A.pause()}}
 function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-6)extendMix();if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
  if(S.dj&&S.qi>=S.queue.length-3)S.queue.push(...djPick(S.cur,12));
@@ -1068,11 +1069,11 @@ function tryRecover(why){const t=S.cur,el=A;if(!t||!S.want||!el.src||el.src.star
  const base=el.src.replace(/([?&])np_r=\d+&?/,'$1').replace(/[?&]$/,'');const fresh=base+(base.includes('?')?'&':'?')+'np_r='+Date.now();
  if(recN===1)toast('Connection hiccup. Picking up where it left off…');
  setTimeout(()=>{if(S.cur!==t||A!==el)return;lastAdv=Date.now();try{el.src=fresh;el.load();if(at>1)el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){}},{once:true});el.play().catch(()=>{})}catch(e){}},600*recN);return true}
-for(const el of [aL,aR]){
+for(const el of AUDIOS){
  el.addEventListener('play',paintCtl);el.addEventListener('pause',paintCtl);
  el.addEventListener('timeupdate',()=>{if(el!==A)return;const c=el.currentTime;if(Math.abs(c-lastPos)>.15)lastAdv=Date.now();lastPos=c;if(recN&&c>recAt+15)recN=0});
  el.addEventListener('loadstart',()=>{if(el===A)lastAdv=Date.now()});
- el.addEventListener('ended',()=>{if(el===A){const t=S.cur;if(t&&!t.live&&t.dur>30&&lastPos<t.dur-8&&tryRecover('ended early'))return;if(S.cur?.kind==='podcast'){savePodPos(S.cur.id,{p:0,done:1,t:Date.now(),e:epMeta(S.cur)});queueSync()}countPlay(true);next(true)}});
+ el.addEventListener('ended',()=>{if(el===A){const t=S.cur;const real=isFinite(el.duration)&&el.duration>0?el.duration:t?.dur;if(t&&!t.live&&real>30&&lastPos<real-8&&tryRecover('ended early'))return;if(S.cur?.kind==='podcast'){savePodPos(S.cur.id,{p:0,done:1,t:Date.now(),e:epMeta(S.cur)});queueSync()}countPlay(true);next(true)}});
  el.addEventListener('error',()=>{if(el!==A||!el.src||el.src.startsWith('data:audio/wav'))return;if(navigator.onLine&&tryRecover('error'))return;S.errRun=(S.errRun||0)+1;
   if(S.errRun>=5||!navigator.onLine){S.want=false;paintCtl();toast(navigator.onLine?"Several songs in a row wouldn't play. Try another mix or station.":"You're offline. Your own music files still play.");S.errRun=0;return}
   toast('Could not play '+(S.cur?.title||'that song')+', skipping');setTimeout(()=>next(true),800)});
@@ -1098,7 +1099,7 @@ const RESUMABLE=['radio','podcast','mix','plex'];
 function saveResume(){try{if(!S.cur||!RESUMABLE.includes(S.cur.kind))return;const a=Math.max(0,S.qi-5),q=S.queue.slice(a,a+60).filter(x=>RESUMABLE.includes(x.kind)).map(({blob,file,...x})=>x);
  save('pv.resume',{q,qi:Math.max(0,q.findIndex(x=>x.id===S.cur.id)),t:S.cur.live?0:A.currentTime||0,mixQ:S.mixQ||null,mixKey:S.mixKey||null,at:Date.now()})}catch(e){}}
 setInterval(()=>{if(S.want)saveResume()},10000);addEventListener('pagehide',saveResume);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResume()});
-for(const el of [aL,aR])el.addEventListener('pause',()=>{if(el===A)saveResume()});
+for(const el of AUDIOS)el.addEventListener('pause',()=>{if(el===A)saveResume()});
 (function restoreResume(){const r=load('pv.resume',null);if(!r||!r.q?.length||Date.now()-r.at>14*864e5||S.cur)return;
  S.queue=r.q;S.qi=Math.min(r.qi,r.q.length-1);S.cur=S.queue[S.qi];S.resumeAt=r.t;S.resumePending=true;S.mixQ=r.mixQ;S.mixKey=r.mixKey;
  setTimeout(()=>{try{paintNow();paintQueue();paintCtl();$('#npAlbum').textContent='Ready when you are · press play to pick up where you left off'}catch(e){}},50)})();
@@ -1787,7 +1788,7 @@ $('#car').addEventListener('keydown',e=>{if(e.key==='Escape')closeCar();else if(
  else if(e.key==='Tab'){const f=[...$('#car').querySelectorAll('button')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 $('#car').addEventListener('pointerdown',e=>{carX0=[e.clientX,e.clientY]});$('#car').addEventListener('pointerup',e=>{if(!carX0)return;const dx=e.clientX-carX0[0],dy=e.clientY-carX0[1];carX0=null;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('#carNext'):$('#carPrev')).click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#car').hidden)carWake()});
-for(const el of [aL,aR]){el.addEventListener('play',paintCar);el.addEventListener('pause',paintCar)}
+for(const el of AUDIOS){el.addEventListener('play',paintCar);el.addEventListener('pause',paintCar)}
 if(load('pv.car',0))setTimeout(openCar,400);
 $('#aboutTour').onclick=()=>startTour();$('#aboutSrc').onclick=()=>go('sources');$('#tourAgain').onclick=()=>{go('home');setTimeout(startTour,300)};
 
