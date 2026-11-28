@@ -296,7 +296,8 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 :root[data-news][data-pack=comic] .artwrap::before{content:"POW!";position:absolute;z-index:2;top:-22px;right:-18px;width:96px;height:96px;display:grid;place-items:center;font:400 26px/1 Bangers,cursive;color:#e4252b;background:#ffd23f;-webkit-text-stroke:1px #111;transform:rotate(12deg);clip-path:polygon(50% 0,61% 22%,85% 10%,78% 36%,100% 45%,79% 58%,92% 82%,66% 76%,55% 100%,44% 78%,18% 92%,24% 66%,0 55%,21% 42%,8% 18%,36% 24%);filter:drop-shadow(0 0 0 #111)}
 :root[data-news][data-pack=comic] .cap{background:#ffd23f;border:3px solid #111;font-family:"Comic Neue",sans-serif;font-weight:700;font-style:normal;color:#111;padding:6px 10px}
 /* On this day becomes the funnies: each story is a panel */
-:root[data-news][data-pack=comic] #otdTitle::before{content:"The Funnies · ";color:#e4252b}
+:root[data-news][data-pack=comic] #otdTitle::before{content:"Back Issues · ";color:#e4252b}
+:root[data-news][data-pack=comic] .otd section[aria-label="Remembered today"] .oi{transform:none}
 :root[data-news][data-pack=comic] .otd section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-bottom:22px}
 :root[data-news][data-pack=comic] .otd section h3{grid-column:1/-1;margin:6px 0 0}
 :root[data-news][data-pack=comic] .oi{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111;border-radius:6px;padding:10px;text-align:left}
@@ -1267,7 +1268,7 @@ const PIV=[['home','front page'],['collection','collection'],['now','now playing
 /* choose which sections show in the bar, per device; Now playing, Sources and About always stay */
 const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
-const pivLabel=(id,l)=>document.documentElement.dataset.pack==='comic'&&id==='today'?'the funnies':l;
+const pivLabel=(id,l)=>document.documentElement.dataset.pack==='comic'&&id==='today'?'back issues':l;
 function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${pivLabel(id,l)}</button>`).join('')}
 paintPivots();
 function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase()).replace(/\bdj\b/i,'DJ')}</label>`).join('')}
@@ -1425,13 +1426,14 @@ function speak(text,what){if(!speechOK())return toast("This device can't read al
  SPK.on=true;SPK.what=what;if(A&&!A.paused)A.volume=Math.min(A.volume,.15);
  chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.rate=1.02;u.pitch=S.pack==='comic'?1.15:1;if(i===chunks.length-1)u.onend=()=>{if(SPK.what===what){SPK.on=false;try{applyVol()}catch(e){}paintSpeak()}};speechSynthesis.speak(u)});paintSpeak()}
 const pickOf=a=>a[Math.floor(Math.random()*a.length)];
-function storyScript(x){const comic=S.pack==='comic';const open=comic?pickOf(['Pow! Here’s a page from the funnies.','Hold on to your hat, it’s story time!','Ka-boom! A tale from the archives.']):pickOf(['Here’s a story from the archives.','Stop the presses.','Gather round for a story from music history.','A flashback for today.']);
+const isPassing=x=>OTD?.d?.includes(x)||/\(born (c\. )?\d{3,4}\)\s*$/.test(x.t||'');
+function storyScript(x){const comic=S.pack==='comic'&&!isPassing(x);if(isPassing(x)){let b=(x._paras||[]).join(' ');if(b.length>900)b=b.slice(0,900).replace(/[^.!?]*$/,'');return `Remembering today. In ${x.y}: ${x.t} ${b?' '+b:''}`}const open=comic?pickOf(['Pow! Here’s a page from the funnies.','Hold on to your hat, it’s story time!','Ka-boom! A tale from the archives.']):pickOf(['Here’s a story from the archives.','Stop the presses.','Gather round for a story from music history.','A flashback for today.']);
  let body=(x._paras||[]).join(' ');if(body.length>900)body=body.slice(0,900).replace(/[^.!?]*$/,'');
  return `${open} On this day in ${x.y}: ${x.t} ${body?' Here’s the story. '+body:''} ${comic?'That’s all, folks! Back to the music.':'And that’s the story. Back to the music.'}`}
 function speakStory(x){speak(storyScript(x),'art')}
 function speakAll(){const f=x=>otdF==='all'||(x.c||'music')===otdF;const L=OTD?[...OTD.ev.filter(f),...OTD.b.filter(f)].slice(0,6):[];if(!L.length)return toast('No stories to read right now');
  const d=new Date().toLocaleDateString(undefined,{month:'long',day:'numeric'});
- speak(`${S.pack==='comic'?'Extra, extra! The funnies for':'The archives for'} ${d}. `+L.map(x=>`In ${x.y}, ${x.t.replace(/\s*\(.*?\)/g,'')}`).join('. ')+`. ${S.pack==='comic'?'That’s all, folks!':'That’s the news from the archives.'}`,'all')}
+ speak(`${S.pack==='comic'?'Extra, extra! Back issues for':'The archives for'} ${d}. `+L.map(x=>`In ${x.y}, ${x.t.replace(/\s*\(.*?\)/g,'')}`).join('. ')+`. That’s the news from the archives.`,'all')}
 $('#otd').onclick=e=>{if(e.target.closest('[data-speak]')){if(SPK.on&&SPK.what==='art')stopSpeak();else if(ART)speakStory(ART);return}
  if(e.target.closest('[data-speakall]')){if(SPK.on&&SPK.what==='all')stopSpeak();else speakAll();paintSpeak();return}
  const o=e.target.closest('[data-otd]');if(o){if(SPK.what==='all')stopSpeak();openArticle(otdFlat[+o.dataset.otd]);return}
