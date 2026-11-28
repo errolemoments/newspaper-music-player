@@ -384,7 +384,7 @@ h1.mh-title{margin:0;font-weight:400}
 :root[data-news] #pane-home .hub{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));overflow:visible;scroll-snap-type:none;padding:16px 0 24px;gap:0 28px}
 :root[data-news] #pane-home .hub>div{border-right:0;padding-right:0;margin-bottom:22px}
 /* masthead folds when scrolling */
-:root[data-news] .mh-title{transition:font-size .25s}
+:root[data-news] .mh-title{transition:none}
 body.folded .ear,body.folded .mh-line{display:none}
 body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
 @media(prefers-reduced-motion:reduce){:root[data-news] .mh-title{transition:none}}
@@ -1294,11 +1294,20 @@ const PIV=[['home','front page'],['collection','collection'],['now','now playing
 const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
 /* shrink the masthead title until it fits its space, on any screen and in any style */
-function fitMast(){const el=document.querySelector('.mh-title');if(!el||!document.documentElement.dataset.news&&!document.documentElement.hasAttribute('data-news'))return;
- el.style.fontSize='';el.style.transition='none';let size=parseFloat(getComputedStyle(el).fontSize),n=0;
- while(el.scrollWidth>el.clientWidth+1&&size>18&&n++<40){size*=.95;el.style.fontSize=size+'px'}requestAnimationFrame(()=>{el.style.transition=''})}
-addEventListener('resize',()=>{clearTimeout(window.__fmT);window.__fmT=setTimeout(fitMast,120)});
-document.fonts?.ready?.then(fitMast);setTimeout(fitMast,300);
+/* measures the printed words themselves (works the same in Safari and Chrome) and the room the masthead really has */
+function mastRoom(el){const row=el.parentElement,cs=getComputedStyle(row),ears=[...row.querySelectorAll('.ear')].filter(e=>e.offsetParent);
+ const gap=parseFloat(cs.columnGap)||0,pad=parseFloat(getComputedStyle(el).paddingLeft)+parseFloat(getComputedStyle(el).paddingRight);
+ return row.clientWidth-ears.reduce((a,e)=>a+e.getBoundingClientRect().width,0)-gap*ears.length-pad-4}
+function textW(el){const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width}
+let fitting=false;
+function fitMast(){const el=document.querySelector('.mh-title');if(!el||fitting||!document.documentElement.hasAttribute('data-news'))return;fitting=true;
+ try{el.style.fontSize='';let size=parseFloat(getComputedStyle(el).fontSize),n=0;const room=mastRoom(el);
+  while((textW(el)>room||el.scrollWidth>el.clientWidth+1)&&size>18&&n++<60){size*=.96;el.style.fontSize=size+'px'}}finally{fitting=false}}
+const refit=()=>{clearTimeout(window.__fmT);window.__fmT=setTimeout(fitMast,90)};
+addEventListener('resize',refit);addEventListener('orientationchange',()=>{refit();setTimeout(fitMast,400)});addEventListener('pageshow',refit);
+window.visualViewport?.addEventListener('resize',refit);document.fonts?.addEventListener?.('loadingdone',refit);document.fonts?.ready?.then(fitMast);setTimeout(fitMast,300);
+try{new ResizeObserver(refit).observe(document.querySelector('.masthead'))}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refit()});
 const pivLabel=(id,l)=>document.documentElement.dataset.pack==='comic'&&id==='today'?'back issues':l;
 function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${pivLabel(id,l)}</button>`).join('')}
 paintPivots();
