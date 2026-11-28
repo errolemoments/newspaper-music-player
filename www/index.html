@@ -410,7 +410,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
 :root[data-news] .np-artist{font:600 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.16em;color:var(--red)}
 :root[data-news] .np-artist::before{content:"Now playing · By "}
 :root[data-news] .np-album{font-style:italic;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:10px}
-:root[data-news] .np-album::before{content:"From the album "}
+:root[data-news] .np-album::before{content:"From the album "}.np-album.noalb::before{content:none}
 :root[data-news] .artwrap{border:1px solid var(--ink);padding:8px;background:var(--card);line-height:1.3}
 :root[data-news] .np-art{filter:grayscale(1) contrast(1.2) sepia(.12);border-radius:0}
 :root[data-news] .artwrap::after{content:"";position:absolute;left:8px;right:8px;top:8px;aspect-ratio:1;background-image:radial-gradient(rgba(20,18,15,.38) .9px,transparent 1.2px);background-size:4px 4px;mix-blend-mode:multiply;pointer-events:none}
@@ -1100,7 +1100,9 @@ function setAccent(t){const r=document.documentElement.style;const put=(h,s=85,l
   for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx-mn<30)continue;R+=d[i];G+=d[i+1];B+=d[i+2];n++}if(!n)return;R/=n;G/=n;B/=n;
   const mx=Math.max(R,G,B),mn=Math.min(R,G,B);let h=0;if(mx!==mn){h=mx===R?(G-B)/(mx-mn):mx===G?2+(B-R)/(mx-mn):4+(R-G)/(mx-mn);h=(h*60+360)%360}put(Math.round(h))}catch(e){}};im.src=t.art}
 function paintNow(){const t=S.cur;if(!t)return;const art=artOf(t);
- $('#npArt').src=art;$('#miniArt').src=art;$('#npCap').textContent=`Pictured: the cover of ${t.album?'“'+t.album+'”':'this single'} by ${t.aa||t.artist}.`;$('#npArtist').textContent=t.artist.toLowerCase();$('#npTitle').textContent=t.title;$('#npAlbum').textContent=t.album||' ';
+ $('#npArt').src=art;$('#miniArt').src=art;const isAud=String(t.id).startsWith('au:'),plain=isAud||['podcast','radio'].includes(t.kind)||!t.album;
+ const albLine=t.kind==='podcast'?'Podcast episode'+(t.date?' · '+fmtDate(t.date):''):t.kind==='radio'?'Live radio':isAud?(t.genre?t.genre+' · ':'')+'free on Audius':t.album;
+ $('#npCap').textContent=t.kind==='podcast'?`Pictured: the artwork for ${t.aa}.`:t.kind==='radio'?`Pictured: ${t.title}.`:`Pictured: the cover of ${plain?'this single':'“'+t.album+'”'} by ${t.aa||t.artist}.`;$('#npArtist').textContent=t.artist.toLowerCase();$('#npTitle').textContent=t.title;$('#npAlbum').textContent=albLine||' ';$('#npAlbum').classList.toggle('noalb',plain);
  $('#giant').textContent=(t.artist+'  ').toLowerCase().repeat(3);$('#miniTitle').textContent=t.title;$('#miniSub').textContent=t.artist;$('#tDur').textContent=fmt(t.dur);
  setAccent(t);paintStory();paintCtl();paintQueue();setBackdrop(art);if(S.pane==='collection')$$('#coll .song').forEach(r=>r.classList.toggle('cur',S.list[+r.dataset.i]?.id===t.id))}
 function paintCtl(){const playing=!A.paused;$('#bPlay').innerHTML=playing?I.pause:I.play;$('#mPlay').innerHTML=playing?I.pause:I.play;
