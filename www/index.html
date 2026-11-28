@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23151412%22%2F%3E%3Cg%20transform%3D%22rotate%28-6%2050%2050%29%22%3E%3Cpath%20d%3D%22M22%2018h42l14%2014v46a4%204%200%200%201-4%204H26a4%204%200%200%201-4-4V22a4%204%200%200%201%204-4z%22%20fill%3D%22%23f3eee2%22%2F%3E%3Cpath%20d%3D%22M64%2018v10a4%204%200%200%200%204%204h10z%22%20fill%3D%22%23c9c1ae%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2226%22%20width%3D%2226%22%20height%3D%226%22%20rx%3D%221.5%22%20fill%3D%22%23151412%22%2F%3E%3Cpath%20d%3D%22M60.5%2025.6c0-1.2%201.3-1.9%202.3-1.3l6.6%203.9c1%20.6%201%202%200%202.6l-6.6%203.9c-1%20.6-2.3-.1-2.3-1.3z%22%20fill%3D%22%23c8161d%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2238%22%20width%3D%2240%22%20height%3D%221.6%22%20fill%3D%22%23151412%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2244%22%20width%3D%2218%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23151412%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2251%22%20width%3D%2232%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23151412%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2258%22%20width%3D%2240%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23c8161d%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2265%22%20width%3D%2226%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23151412%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2272%22%20width%3D%2212%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23151412%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>The Newspaper Music Player</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Oswald:wght@500;600&family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm and fluid, "water song": big lowercase words, very little chrome, ripples instead of ornament
    IDEA: a handheld player's panorama, where headings run off the edge like a wide poster
@@ -269,6 +269,47 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 @media(max-width:600px){.phero{grid-template-columns:minmax(0,1fr)}.phero img{width:min(100%,220px)}}
 
 
+/* ---------- Sunday Funnies: comic strip paper ---------- */
+:root[data-pack=comic]{--bg:#fff6d8;--ink:#111;--mute:#4a4336;--line:#111;--card:#fff;--ph:#ffe7a3;--red:#e4252b;--hfont:Bangers,"Comic Neue",cursive;--sans:"Comic Neue","Comic Sans MS",system-ui,sans-serif}
+:root[data-pack=comic] body{font-family:"Comic Neue","Comic Sans MS",sans-serif;background-color:#fff6d8;background-image:radial-gradient(rgba(228,37,43,.13) 1.2px,transparent 1.6px);background-size:9px 9px}
+:root[data-pack=comic] .mh-title{font-family:Bangers,cursive;font-weight:400;letter-spacing:.04em;color:#ffd23f;-webkit-text-stroke:2.5px #111;paint-order:stroke fill;text-shadow:5px 5px 0 #e4252b;transform:rotate(-2deg);font-size:clamp(44px,10vw,112px)}
+:root[data-pack=comic] .ear{background:#1b6fd1;color:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111;transform:rotate(2deg);font-family:"Comic Neue",sans-serif;font-weight:700}
+:root[data-pack=comic] .ear b{font:400 18px/1.1 Bangers,cursive;letter-spacing:.04em}
+:root[data-pack=comic] .mh-line{border-top:3px solid #111;border-bottom:3px solid #111;font-family:Bangers,cursive;font-size:15px;letter-spacing:.08em;color:#111}
+:root[data-pack=comic] .pivots{background:#ffd23f;border:3px solid #111;box-shadow:0 4px 0 #111}
+:root[data-pack=comic] .pivots button{font-family:Bangers,cursive;font-size:19px;letter-spacing:.05em;color:#111;text-transform:uppercase}
+:root[data-pack=comic] .pivots button.on{background:#e4252b;color:#fff;text-decoration:none}
+:root[data-pack=comic] h2,:root[data-pack=comic] h3,:root[data-pack=comic] .np-title,:root[data-pack=comic] .hero-name,:root[data-pack=comic] .song b,:root[data-pack=comic] .pshow b,:root[data-pack=comic] .art-h,:root[data-pack=comic] .about h2{font-family:Bangers,cursive;font-weight:400;letter-spacing:.04em}
+:root[data-pack=comic] .song b{font-size:1.12em}
+:root[data-pack=comic] .np-title{color:#111;text-shadow:3px 3px 0 #ffd23f}
+:root[data-pack=comic] .song,:root[data-pack=comic] .pshow,:root[data-pack=comic] .pimport,:root[data-pack=comic] .about-list li{background:#fff;border:3px solid #111!important;box-shadow:4px 4px 0 #111;border-radius:6px;margin:0 4px 12px 0}
+:root[data-pack=comic] .song:hover,:root[data-pack=comic] .pshow:hover{transform:translate(-1px,-1px) rotate(-.4deg);box-shadow:6px 6px 0 #e4252b}
+:root[data-pack=comic] .btn,:root[data-pack=comic] .chip{font-family:Bangers,cursive;font-size:17px;letter-spacing:.05em;border:3px solid #111;box-shadow:3px 3px 0 #111;border-radius:6px;background:#fff;color:#111}
+:root[data-pack=comic] .btn.hot,:root[data-pack=comic] .chip[aria-pressed=true]{background:#e4252b!important;color:#fff!important}
+:root[data-pack=comic] .btn:active,:root[data-pack=comic] .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+:root[data-pack=comic] .mini{background:#1b6fd1;border-top:3px solid #111;color:#fff}
+:root[data-pack=comic] .mini small{color:#dbe9ff}
+/* album art becomes a comic panel: posterized, punchy colour, ink outline, halftone dots */
+:root[data-pack=comic] .np-art,:root[data-pack=comic] .song img,:root[data-pack=comic] .tile img,:root[data-pack=comic] .pshow img,:root[data-pack=comic] .mosaic img,:root[data-pack=comic] .alb-hero img,:root[data-pack=comic] .phero img,:root[data-pack=comic] .art-fig img,:root[data-pack=comic] .oi img,:root[data-pack=comic] #carArt{filter:url(#comicfx) saturate(1.7) contrast(1.25);border:3px solid #111;border-radius:4px}
+:root[data-pack=comic] .artwrap{position:relative;border:4px solid #111;box-shadow:7px 7px 0 #111;background:#fff;padding:0;transform:rotate(-1deg)}
+:root[data-pack=comic] .artwrap::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(0,0,0,.28) 1px,transparent 1.5px) 0 0/6px 6px;mix-blend-mode:multiply}
+:root[data-pack=comic] .artwrap::before{content:"POW!";position:absolute;z-index:2;top:-22px;right:-18px;width:96px;height:96px;display:grid;place-items:center;font:400 26px/1 Bangers,cursive;color:#e4252b;background:#ffd23f;-webkit-text-stroke:1px #111;transform:rotate(12deg);clip-path:polygon(50% 0,61% 22%,85% 10%,78% 36%,100% 45%,79% 58%,92% 82%,66% 76%,55% 100%,44% 78%,18% 92%,24% 66%,0 55%,21% 42%,8% 18%,36% 24%);filter:drop-shadow(0 0 0 #111)}
+:root[data-pack=comic] .cap{background:#ffd23f;border:3px solid #111;font-family:"Comic Neue",sans-serif;font-weight:700;font-style:normal;color:#111;padding:6px 10px}
+/* On this day becomes the funnies: each story is a panel */
+:root[data-pack=comic] #otdTitle::before{content:"The Funnies · ";color:#e4252b}
+:root[data-pack=comic] .otd section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-bottom:22px}
+:root[data-pack=comic] .otd section h3{grid-column:1/-1;margin:6px 0 0}
+:root[data-pack=comic] .oi{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#fff;border:3px solid #111;box-shadow:5px 5px 0 #111;border-radius:6px;padding:10px;text-align:left}
+:root[data-pack=comic] .oi:nth-child(3n){transform:rotate(.6deg)}:root[data-pack=comic] .oi:nth-child(3n+1){transform:rotate(-.5deg)}
+:root[data-pack=comic] .oi .y{align-self:flex-start;background:#ffd23f;border:2px solid #111;padding:2px 8px;font:400 20px/1.1 Bangers,cursive;letter-spacing:.04em;color:#111}
+:root[data-pack=comic] .oi .tx{font:700 16px/1.35 "Comic Neue",sans-serif;color:#111}
+:root[data-pack=comic] .oi img{width:100%;height:150px;object-fit:cover;order:-1}
+:root[data-pack=comic] .article .deck{background:#fff;border:3px solid #111;border-radius:18px;padding:10px 14px;position:relative;box-shadow:4px 4px 0 #111}
+:root[data-pack=comic] .art-body p{font-family:"Comic Neue",sans-serif;font-size:18px}
+:root[data-pack=comic] .about .byline{border-color:#111;font-family:Bangers,cursive;letter-spacing:.06em;font-size:16px}
+:root[data-pack=comic] #car{background:#1b6fd1}:root[data-pack=comic] .car-title{font-family:Bangers,cursive;letter-spacing:.04em;color:#ffd23f;-webkit-text-stroke:1.5px #111;paint-order:stroke fill}
+@media(prefers-reduced-motion:reduce){:root[data-pack=comic] .oi,:root[data-pack=comic] .artwrap,:root[data-pack=comic] .mh-title{transform:none}}
+.speakb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* ---------- car mode: huge targets, high contrast, screen stays on ---------- */
 #car{position:fixed;inset:0;z-index:90;background:#0d0c0b;color:#f6f1e6;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:14px;touch-action:pan-y;user-select:none}
 #car[hidden]{display:none}
@@ -695,6 +736,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <label class="switch"><input type="checkbox" id="updAuto"> Check automatically</label>
         <h3>Playback</h3>
         <label class="switch"><input type="checkbox" id="factsOn"> Show music facts in the paper</label>
+        <label class="switch"><input type="checkbox" id="readAloud"> Read On this day stories aloud when I open them</label>
         <label class="switch"><input type="checkbox" id="keepGo"> Keep playing when the queue ends (rest of the artist, then Smart DJ)</label>
         <h3>Sections</h3>
         <p class="note">Choose what shows in the section bar on this device. Now playing, Sources and About always stay.</p>
@@ -738,6 +780,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
     </article>
   </section>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="comicfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .25 .55 .8 1"/><feFuncG type="discrete" tableValues="0 .25 .55 .8 1"/><feFuncB type="discrete" tableValues="0 .25 .55 .8 1"/></feComponentTransfer></filter></svg>
 <div id="car" role="dialog" aria-modal="true" aria-label="Car mode" hidden>
   <div class="car-top"><span class="car-brand">The Newspaper · Car mode</span><span class="car-clock" id="carClock"></span><button class="car-x" id="carX" aria-label="Leave car mode">Done</button></div>
   <div class="car-now"><img id="carArt" alt=""><div class="car-txt"><div class="car-title" id="carTitle">Nothing playing</div><div class="car-artist" id="carArtist"></div><div class="car-bar"><i id="carBar"></i></div></div></div>
@@ -1173,13 +1216,14 @@ $('#bkPaste').onclick=()=>openModal('Restore a backup','Paste a backup copied fr
 const PACKS=[['paper','Broadsheet','classic daily, halftone photos','#a4161a','#f3eee2','#151412','"Playfair Display",serif',['#151412','#a4161a','#ddd6c6']],
  ['monthly','Magazine','elegant monthly, full colour','#c8102e','#fbfaf7','#121212','"Playfair Display",serif',['#121212','#c8102e','#e4e1da']],
  ['tabloid','Tabloid','loud headlines, red & yellow','#e10600','#ffffff','#0a0a0a','Oswald,sans-serif',['#e10600','#ffd400','#0a0a0a']],
- ['pink','Market Edition','salmon paper, navy ink','#1f3a5f','#f6e2d1','#22262e','"Source Serif 4",serif',['#1f3a5f','#f6e2d1','#22262e']]];
+ ['pink','Market Edition','salmon paper, navy ink','#1f3a5f','#f6e2d1','#22262e','"Source Serif 4",serif',['#1f3a5f','#f6e2d1','#22262e']],
+ ['comic','Sunday Funnies','comic strip paper, POW!','#e4252b','#fff6d8','#111111','Bangers,cursive',['#e4252b','#ffd23f','#1b6fd1']]];
 function paintMast(){const d=new Date(),plays=Object.values(MS()).reduce((a,v)=>a+(v.p||0),0);
  $('#mhDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  $('#mhVol').textContent=`Vol. I · No. ${plays+1}`;$('#earR').innerHTML=`In this edition<br><b>${S.tracks?.length||0} songs in print</b>`}
 function paintDeco(id){try{paintMast()}catch(e){}}
-const NEWS=['paper','monthly','tabloid','pink'],isNews=id=>NEWS.includes(id);
-function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(isNews(P[0]))document.documentElement.dataset.news='1';else delete document.documentElement.dataset.news;document.documentElement.dataset.pack=P[0];paintDeco(P[0]);
+const NEWS=['paper','monthly','tabloid','pink','comic'],isNews=id=>NEWS.includes(id);
+function applyPack(id){const P=PACKS.find(p=>p[0]===id)||PACKS[0];if(isNews(P[0]))document.documentElement.dataset.news='1';else delete document.documentElement.dataset.news;document.documentElement.dataset.pack=P[0];paintDeco(P[0]);try{paintPivots()}catch(e){}
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=P[4];S.pack=P[0];paintPacks()}
 function paintPacks(){const el=$('#packs');if(!el)return;el.innerHTML=PACKS.map(([id,name,desc,ac,bg,ink,pf,sw])=>`<button class="pk${S.pack===id?' on':''}" data-pack="${id}" style="--pbg:${bg};--pink:${ink};--pf:${pf}"><b>${name}</b><small>${desc}</small><i>${sw.map(c=>`<span style="--sw:${c}"></span>`).join('')}</i></button>`).join('')}
 $('#packs').onclick=e=>{const b=e.target.closest('[data-pack]');if(!b)return;const P=PACKS.find(p=>p[0]===b.dataset.pack);applyPack(P[0]);save('pv.pack',P[0]);
@@ -1223,7 +1267,8 @@ const PIV=[['home','front page'],['collection','collection'],['now','now playing
 /* choose which sections show in the bar, per device; Now playing, Sources and About always stay */
 const PIV_LOCK=['now','sources','about'];let hideP=new Set(load('pv.hideP',[]));
 const visPIV=()=>PIV.filter(([id])=>PIV_LOCK.includes(id)||!hideP.has(id));
-function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${l}</button>`).join('')}
+const pivLabel=(id,l)=>S.pack==='comic'&&id==='today'?'the funnies':l;
+function paintPivots(){$('#pivots').innerHTML=visPIV().map(([id,l])=>`<button data-p="${id}"${id===S.pane?' class="on" aria-current="page"':''}>${pivLabel(id,l)}</button>`).join('')}
 paintPivots();
 function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.filter(([id])=>!PIV_LOCK.includes(id)).map(([id,l])=>`<label class="switch"><input type="checkbox" data-sec="${id}"${hideP.has(id)?'':' checked'}> ${l.replace(/^./,c=>c.toUpperCase()).replace(/\bdj\b/i,'DJ')}</label>`).join('')}
 document.addEventListener('change',e=>{const c=e.target.closest?.('[data-sec]');if(!c)return;if(c.checked)hideP.delete(c.dataset.sec);else hideP.add(c.dataset.sec);save('pv.hideP',[...hideP]);paintPivots()});
@@ -1231,7 +1276,7 @@ PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAt
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
 function go(id){S.pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
- if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today')ART=null;if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='about')$('#aboutVer').textContent=`Version ${APP_VERSION} · ${({web:'web app',pwa:'web app',android:'Android',mac:'Mac',darwin:'Mac',win32:'Windows',windows:'Windows'})[PLAT]||PLAT}`;if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
+ if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today'){ART=null;try{if(SPK.on)stopSpeak()}catch(e){}}if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='about')$('#aboutVer').textContent=`Version ${APP_VERSION} · ${({web:'web app',pwa:'web app',android:'Android',mac:'Mac',darwin:'Mac',win32:'Windows',windows:'Windows'})[PLAT]||PLAT}`;if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  m.addEventListener('touchend',e=>{if(!ok)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2){const i=PIV.findIndex(p=>p[0]===S.pane);const n=PIV[(i+(dx<0?1:-1)+PIV.length)%PIV.length];go(n[0])}},{passive:true})}
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('#modal').classList.contains('on'))return;
@@ -1298,7 +1343,7 @@ $('#gIn').onclick=()=>{if(!IS_PWA){smsg('Google sign-in works in The Newspaper w
 $('#syncNow').onclick=()=>syncNow(true);
 $('#syncOff').onclick=()=>{if(isG()&&FB)FB.au.signOut(FB.auth).catch(()=>{});if(fbUnsub){fbUnsub();fbUnsub=null}S.sync=null;save('pv.sync',null);smsg('Signed out. Your data stays on this device.')};
 if(IS_PWA)fbLoad().catch(()=>{});
-if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
+if(S.sync){smsg(isG()?`Signed in as ${S.sync.email}.`:S.sync.last?`Last synced ${new Date(S.sync.last).toLocaleString()}`:'Sync is on.');setTimeout(()=>syncNow(),3000);setInterval(()=>syncNow(),isG()?600000:120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow()})}
 
 /* ---------- updates ---------- */
 const BR=window.thuyca||null,PLAT=BR?.platform||(window.Capacitor||/ThuyCaApp/.test(navigator.userAgent)?'android':IS_PWA?'pwa':'web');
@@ -1352,25 +1397,45 @@ function renderOTD(){const el=$('#otd');if(ART)return renderArticle();$('#otdTit
  if(!OTD){$('#otdSub').textContent=CAN_NET?"Couldn't reach the archives right now. Try again later.":'The archives open in the installed app.';el.innerHTML='';return}
  const f=x=>otdF==='all'||(x.c||'music')===otdF,ev=OTD.ev.filter(f),b=OTD.b.filter(f),d=OTD.d.filter(f),n=ev.length+b.length+d.length;
  $('#otdSub').textContent=n||(otdF==='air'&&OTD.wk?.length)?`${n||'No'} ${otdF==='air'?'stories from radio and podcast history':otdF==='music'?'stories from music history':'stories from music, radio and podcast history'}. Tap one to read it.`:otdF==='air'?'A quiet day for radio and podcasts. Try All.':'A quiet day in the archives.';otdFlat=[];
- el.className='otd';el.innerHTML=`<div class="chips" role="group" aria-label="Show stories about" style="margin:0 0 10px">${[['all','All'],['music','Music'],['air','Radio & podcasts']].map(([k,l])=>`<button class="chip" data-otdf="${k}" aria-pressed="${k===otdF}">${esc(l)}</button>`).join('')}</div>`
+ el.className='otd';el.innerHTML=`${speechOK()?`<button class="btn slim speakb" data-speakall aria-pressed="false" style="margin:0 0 10px">Read today’s stories to me</button>`:''}<div class="chips" role="group" aria-label="Show stories about" style="margin:0 0 10px">${[['all','All'],['music','Music'],['air','Radio & podcasts']].map(([k,l])=>`<button class="chip" data-otdf="${k}" aria-pressed="${k===otdF}">${esc(l)}</button>`).join('')}</div>`
   +[['What happened',ev],['Born today',b],['Remembered today',d],...(otdF==='air'?[['Also this week in radio and podcasts',OTD.wk||[]]]:[])].filter(x=>x[1].length).map(([h,L])=>`<section aria-label="${h}"><h3>${h}</h3>${L.map(otdItem).join('')}</section>`).join('')}
 let otdF=load('pv.otdF','all');document.addEventListener('click',e=>{const b=e.target.closest?.('[data-otdf]');if(b){otdF=b.dataset.otdf;save('pv.otdF',otdF);renderOTD()}});
 function openArticle(x){ART=x;if(S.pane!=='today')go('today');else renderArticle();window.scrollTo(0,0)}
 async function renderArticle(){const x=ART,el=$('#otd');$('#otdTitle').hidden=true;$('#otdSub').hidden=true;el.className='article';
  const title=x.title||decodeURIComponent((x.url||'').split('/wiki/')[1]||'');
- const head=`<button class="back" data-artback>‹ Back to on this day</button><div class="kicker">On this day · ${esc(x.y)}</div><h2 class="art-h" id="artH" tabindex="-1">${esc(title.replace(/_/g,' ')||x.t)}</h2><p class="deck">${esc(x.t)}</p>`;
+ const head=`<button class="back" data-artback>‹ Back to on this day</button><div class="kicker">On this day · ${esc(x.y)}</div><button class="btn slim speakb" data-speak aria-pressed="${SPK.on&&SPK.what==='art'}" style="margin:6px 0 4px">${SPK.on&&SPK.what==='art'?'Stop reading':'Listen to this story'}</button><h2 class="art-h" id="artH" tabindex="-1">${esc(title.replace(/_/g,' ')||x.t)}</h2><p class="deck">${esc(x.t)}</p>`;
  el.innerHTML=head+'<p class="muted">Pulling the story from the archives…</p>';$('#artH')?.focus();
  let page=null;try{const r=await pj(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&explaintext=1&exsectionformat=plain&piprop=thumbnail&pithumbsize=900&redirects=1&format=json&origin=*&titles=${encodeURIComponent(title)}`,{},15000);page=Object.values(r?.query?.pages||{})[0]}catch(e){}
  if(ART!==x)return;
  const paras=(page?.extract||'').split(/\n+/).map(t=>t.trim()).filter(t=>t.length>60&&!/^(See also|References|External links|Notes)$/i.test(t)).slice(0,14);
- const img=page?.thumbnail?.source||x.img;const name=page?.title||title.replace(/_/g,' ');
+ const img=page?.thumbnail?.source||x.img;const name=page?.title||title.replace(/_/g,' ');x._paras=paras;x._name=name;
  el.innerHTML=head.replace(esc(title.replace(/_/g,' ')||x.t),esc(name))
   +(img?`<figure class="art-fig"><img src="${esc(img)}" alt="${esc(name)}"><figcaption>${esc(name)}. Photo via Wikipedia.</figcaption></figure>`:'')
   +(paras.length?`<div class="art-body">${paras.map((t,i)=>`<p${i?'':' class="lede"'}>${esc(t)}</p>`).join('')}</div>`:`<p class="muted">${CAN_NET?"This story couldn't be loaded right now.":'Stories load in the installed app.'}</p>`)
   +`<div class="row" style="margin:18px 0"><button class="btn hot" data-artmusic>Find in my music</button><button class="btn" data-artpods>Podcasts about this</button>${x.url?`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Full article on Wikipedia</a>`:''}</div>`
-  +`<p class="note">Text from Wikipedia, available under CC BY-SA.</p>`;$('#artH')?.focus()}
-$('#otd').onclick=e=>{const o=e.target.closest('[data-otd]');if(o){openArticle(otdFlat[+o.dataset.otd]);return}
- if(e.target.closest('[data-artback]')){ART=null;renderOTD();window.scrollTo(0,0);return}
+  +`<p class="note">Text from Wikipedia, available under CC BY-SA.</p>`;$('#artH')?.focus();if(load('pv.readAloud',false)&&!x._spoken){x._spoken=1;speakStory(x)}}
+/* read aloud: a short, friendly synopsis spoken by the device's own voice (free, works offline); music dips while it talks */
+const SPK={on:false,what:''};
+function speechOK(){return 'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window}
+function paintSpeak(){$$('.speakb').forEach(b=>{const mine=SPK.on&&((b.hasAttribute('data-speak')&&SPK.what==='art')||(b.hasAttribute('data-speakall')&&SPK.what==='all'));b.setAttribute('aria-pressed',mine);
+ b.textContent=mine?'Stop reading':b.hasAttribute('data-speak')?'Listen to this story':'Read today’s stories to me'})}
+function stopSpeak(){if(!speechOK())return;SPK.on=false;try{speechSynthesis.cancel()}catch(e){}try{applyVol()}catch(e){}paintSpeak()}
+function speak(text,what){if(!speechOK())return toast("This device can't read aloud");stopSpeak();const chunks=(text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)||[text]).map(c=>c.trim()).filter(Boolean);
+ const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/natural|google|samantha|aria|jenny|guy/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
+ SPK.on=true;SPK.what=what;if(A&&!A.paused)A.volume=Math.min(A.volume,.15);
+ chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);if(v)u.voice=v;u.rate=1.02;u.pitch=S.pack==='comic'?1.15:1;if(i===chunks.length-1)u.onend=()=>{if(SPK.what===what){SPK.on=false;try{applyVol()}catch(e){}paintSpeak()}};speechSynthesis.speak(u)});paintSpeak()}
+const pickOf=a=>a[Math.floor(Math.random()*a.length)];
+function storyScript(x){const comic=S.pack==='comic';const open=comic?pickOf(['Pow! Here’s a page from the funnies.','Hold on to your hat, it’s story time!','Ka-boom! A tale from the archives.']):pickOf(['Here’s a story from the archives.','Stop the presses.','Gather round for a story from music history.','A flashback for today.']);
+ let body=(x._paras||[]).join(' ');if(body.length>900)body=body.slice(0,900).replace(/[^.!?]*$/,'');
+ return `${open} On this day in ${x.y}: ${x.t} ${body?' Here’s the story. '+body:''} ${comic?'That’s all, folks! Back to the music.':'And that’s the story. Back to the music.'}`}
+function speakStory(x){speak(storyScript(x),'art')}
+function speakAll(){const f=x=>otdF==='all'||(x.c||'music')===otdF;const L=OTD?[...OTD.ev.filter(f),...OTD.b.filter(f)].slice(0,6):[];if(!L.length)return toast('No stories to read right now');
+ const d=new Date().toLocaleDateString(undefined,{month:'long',day:'numeric'});
+ speak(`${S.pack==='comic'?'Extra, extra! The funnies for':'The archives for'} ${d}. `+L.map(x=>`In ${x.y}, ${x.t.replace(/\s*\(.*?\)/g,'')}`).join('. ')+`. ${S.pack==='comic'?'That’s all, folks!':'That’s the news from the archives.'}`,'all')}
+$('#otd').onclick=e=>{if(e.target.closest('[data-speak]')){if(SPK.on&&SPK.what==='art')stopSpeak();else if(ART)speakStory(ART);return}
+ if(e.target.closest('[data-speakall]')){if(SPK.on&&SPK.what==='all')stopSpeak();else speakAll();paintSpeak();return}
+ const o=e.target.closest('[data-otd]');if(o){if(SPK.what==='all')stopSpeak();openArticle(otdFlat[+o.dataset.otd]);return}
+ if(e.target.closest('[data-artback]')){if(SPK.what==='art')stopSpeak();ART=null;renderOTD();window.scrollTo(0,0);return}
  const name=$('#artH')?.textContent||'';
  if(e.target.closest('[data-artmusic]')){S.q=name.replace(/\(.*?\)/g,'').trim();$('#q').value=S.q;S.view=null;go('collection');return}
  if(e.target.closest('[data-artpods]')){$('#pQ').value=name.replace(/\(.*?\)/g,'').trim();pView=null;go('pods');return}};
@@ -1692,7 +1757,7 @@ const FACTS=["Handel's Water Music premiered on a barge on the River Thames in 1
 "Sound travels about 343 metres per second in air, and more than four times faster in water.","Whale songs can carry for hundreds of kilometres underwater.",
 "The first video MTV played, in 1981, was \"Video Killed the Radio Star\" by the Buggles.","Synthwave borrows its sound from 1980s film scores, video games and synth-pop."];
 let factI=load('pv.factI',Math.floor(Math.random()*FACTS.length));
-$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);paintFacts()};
+$('#readAloud').checked=load('pv.readAloud',false);$('#readAloud').onchange=e=>save('pv.readAloud',e.target.checked);$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);paintFacts()};
 
 /* ---------- installable web app ---------- */
 if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
