@@ -149,7 +149,7 @@ story += [P('Going back', 'h2')]
 story += B(['The phone’s <b>back</b> button steps back one place at a time: it closes car mode or an open box, leaves an album, artist, story or podcast, then returns to the sections you came from.',
   'On the first section, back shows <b>Press back again to close</b>. Press it again within a couple of seconds to close the app.'])
 story += [P('Support the paper', 'h2')]
-story += B(['The Newspaper is free. Tap <b>Support the paper</b> in the masthead (or see the note on the front page and in About) to buy the editor a coffee through Buy Me a Coffee.'])
+story += B(['The Newspaper is free. Tap <b>Support the paper</b> in the masthead (or see the note on the front page and in About) and tap <b>Tip the editor</b> to leave a tip through Buy Me a Coffee.'])
 story += section('Section 11', 'Car mode')
 story += [P('Tap the <b>car</b> button on Now playing.')]
 story += B(['Three giant buttons: back, play/pause and next.', '<b>Swipe left or right</b> anywhere to skip.', 'Big song title, artist, progress bar and a clock.', 'The screen stays on while car mode is open.', '<b>Love</b> and <b>Radio</b> buttons along the bottom; <b>Done</b> leaves car mode.', 'If you close the app in car mode, it reopens in car mode.'])
