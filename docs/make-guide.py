@@ -145,6 +145,11 @@ story += B(['<b>Save as you listen:</b> once a song has played for 30 seconds, i
   '<b>Offline mode</b> (Sources › Offline) shows and plays only saved songs. When the device loses its connection, the app switches to saved songs on its own, and the masthead reads <b>Offline edition</b>.',
   'Plex songs, Charts songs, podcast episodes and your own files can be saved. Live radio can’t. Saved songs are marked <b>saved</b> in your lists and play from the device even when you’re online.',
   '<b>Space:</b> pick 1 to 25 GB. When it fills, the songs you haven’t played in the longest are removed first; songs you saved by hand and loved songs stay. Remove one with ✕ in the list, or <b>Remove all</b>.'])
+story += [P('Going back', 'h2')]
+story += B(['The phone’s <b>back</b> button steps back one place at a time: it closes car mode or an open box, leaves an album, artist, story or podcast, then returns to the sections you came from.',
+  'On the first section, back shows <b>Press back again to close</b>. Press it again within a couple of seconds to close the app.'])
+story += [P('Support the paper', 'h2')]
+story += B(['The Newspaper is free. Tap <b>Support the paper</b> in the masthead (or see the note on the front page and in About) to buy the editor a coffee through Buy Me a Coffee.'])
 story += section('Section 11', 'Car mode')
 story += [P('Tap the <b>car</b> button on Now playing.')]
 story += B(['Three giant buttons: back, play/pause and next.', '<b>Swipe left or right</b> anywhere to skip.', 'Big song title, artist, progress bar and a clock.', 'The screen stays on while car mode is open.', '<b>Love</b> and <b>Radio</b> buttons along the bottom; <b>Done</b> leaves car mode.', 'If you close the app in car mode, it reopens in car mode.'])

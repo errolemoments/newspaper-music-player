@@ -312,6 +312,24 @@ body.np-on .fact{bottom:calc(16px + var(--sb))}
 :root[data-news][data-pack=comic] #car{background:#1b6fd1}:root[data-news][data-pack=comic] .car-title{font-family:Bangers,cursive;letter-spacing:.04em;color:#ffd23f;-webkit-text-stroke:1.5px #111;paint-order:stroke fill}
 @media(prefers-reduced-motion:reduce){:root[data-news][data-pack=comic] .oi,:root[data-news][data-pack=comic] .artwrap,:root[data-news][data-pack=comic] .mh-title{transform:none}}
 .speakb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* ---------- polish: section bar hints there's more, tidy Now Playing tools, editor's tip box ---------- */
+:root[data-news] .pivots.ovf{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 36px),transparent);justify-content:flex-start}
+:root[data-news] .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root[data-news] .tools>*{width:100%!important;margin:0;justify-content:center;text-align:center;min-height:44px;padding-left:8px;padding-right:8px}
+:root[data-news] .tools>.btn{font-size:12.5px;letter-spacing:.1em;white-space:nowrap}
+:root[data-news] .tools>#sleep{grid-column:1/-1;text-align:left;text-align-last:left}
+:root[data-news] .tools>[hidden]{display:none!important}
+:root[data-news] .tools:has(#bSave[hidden])>#bStory{grid-column:1/-1}
+:root[data-news] .tools>#bStory{order:1}:root[data-news] .tools>#bSave{order:2}:root[data-news] .tools>#bDjHere{order:3}:root[data-news] .tools>#bCopyQ{order:4}:root[data-news] .tools>#sleep{order:5}
+@media(min-width:760px){:root[data-news] .tools{grid-template-columns:repeat(3,1fr)}:root[data-news] .tools>#sleep{grid-column:auto}}
+.tipbox{border:3px double var(--ink,currentColor);padding:20px 18px 16px;margin:28px 0 8px;text-align:center;background:var(--card2,transparent)}
+.tip-kick{font:600 11px/1 var(--sans,inherit);letter-spacing:.2em;text-transform:uppercase;color:var(--red,var(--ac))}
+.tip-h{font:900 clamp(28px,7vw,44px)/1.05 var(--hfont,inherit);margin:10px 0 12px}
+.tipbox p{max-width:58ch;margin:0 auto 12px;line-height:1.55}
+.tip-rates{max-width:400px;margin:4px auto 16px;text-align:left;font:italic 16px/1.7 var(--hfont,inherit)}
+.tip-rates div{display:flex;align-items:baseline;gap:8px}.tip-rates i{flex:1;border-bottom:1px dotted currentColor;opacity:.45;transform:translateY(-4px)}
+.tipbox .btn{font-size:15px}
+.mh-tip{color:var(--red,var(--ac));font-weight:700;text-decoration:none;white-space:nowrap}.mh-tip:hover{text-decoration:underline}
 /* ---------- car mode: huge targets, high contrast, screen stays on ---------- */
 #car{position:fixed;inset:0;z-index:90;background:#0d0c0b;color:#f6f1e6;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:14px;touch-action:pan-y;user-select:none}
 #car[hidden]{display:none}
@@ -550,7 +568,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
   <div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#151412"/><g transform="rotate(-6 50 50)"><path d="M22 18h42l14 14v46a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="#f3eee2"/><path d="M64 18v10a4 4 0 0 0 4 4h10z" fill="#c9c1ae"/><rect x="30" y="26" width="26" height="6" rx="1.5" fill="#151412"/><path d="M60.5 25.6c0-1.2 1.3-1.9 2.3-1.3l6.6 3.9c1 .6 1 2 0 2.6l-6.6 3.9c-1 .6-2.3-.1-2.3-1.3z" fill="#c8161d"/><rect x="30" y="38" width="40" height="1.6" fill="#151412"/><rect x="30" y="44" width="18" height="4" rx="2" fill="#151412"/><rect x="30" y="51" width="32" height="4" rx="2" fill="#151412"/><rect x="30" y="58" width="40" height="4" rx="2" fill="#c8161d"/><rect x="30" y="65" width="26" height="4" rx="2" fill="#151412"/><rect x="30" y="72" width="12" height="4" rx="2" fill="#151412"/></g></svg>the newspaper<span id="srcLabel"></span></div>
   <div class="masthead" aria-label="The Newspaper Music Player">
     <div class="mh-ears"><span class="ear">Music Edition<br><b>Your songs, daily</b></span><h1 class="mh-title">The Newspaper</h1><span class="ear" id="earR">Forecast<br><b>Clear skies, loud speakers</b></span></div>
-    <div class="mh-line"><span id="mhVol">Vol. I</span><span id="mhDate"></span><span class="mh-ed">Made by the editor, <b>ERROLE</b></span><span id="mhPrice">Price: Free</span></div>
+    <div class="mh-line"><span id="mhVol">Vol. I</span><span id="mhDate"></span><span class="mh-ed">Made by the editor, <b>ERROLE</b> · <a class="mh-tip" href="#support" id="mhTip">Support the paper</a></span><span id="mhPrice">Price: Free</span></div>
   </div>
   <nav class="pivots" id="pivots" aria-label="Sections"></nav>
 </header>
@@ -567,6 +585,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
       <div><h3>pins</h3><div id="hPins"></div></div>
       <div><h3>new</h3><div id="hNew"></div></div>
     </div>
+    <div id="hTip"></div>
   </section>
   <section class="pane" id="pane-collection">
     <div class="sub" id="sub">
@@ -612,7 +631,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
           <select id="sleep" aria-label="Session timer" style="width:auto;min-height:36px;padding:4px 12px;font-size:14px">
             <option value="0">Session timer: off</option><option value="15">Fade out in 15 min</option><option value="25">25 min focus session</option><option value="45">Fade out in 45 min</option><option value="60">Fade out in 60 min</option>
           </select>
-          <button class="btn slim" id="bDjHere">Smart DJ from this song</button>
+          <button class="btn slim" id="bDjHere">Smart DJ from here</button>
           <button class="btn slim" id="bCopyQ">Copy queue</button>
         </div>
       </div>
@@ -777,6 +796,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
       <h2>Your music, delivered like the morning paper</h2>
       <p class="lede">The Newspaper Music Player brings your own songs, your Plex server, live radio, podcasts and free charts together in one place, laid out like a daily paper. It works on Mac, Windows, Android and the web, and it is free.</p>
       <p class="byline">Made by the editor, <b>ERROLE</b> · <a href="https://errole.com" target="_blank" rel="noopener">errole.com</a></p>
+      <div id="aTip"></div>
       <h3>In every edition</h3>
       <ul class="about-list">
         <li><b>Collection.</b> Your songs from this device and from Plex, in album order, with search that forgives typos.</li>
@@ -847,6 +867,8 @@ const S={tracks:[],local:[],plexT:[],queue:[],qi:-1,cur:null,pane:'collection',s
  shuffle:false,repeat:0,vol:load('pv.vol',.9),fade:1,dj:null,photos:[],sleepAt:0,counted:false,scrobbled:false,lastT:0,demoOn:load('pv.demo',true),accent:load('pv.accent','#1ba1e2'),pins:load('pv.pins',[])};
 /* songs saved on this device for offline listening: metadata here, audio in IndexedDB */
 const OFF={meta:load('pv.off',{}),url:{},art:{},q:[],busy:null,pct:0,ready:false,mode:load('pv.offmode',false)};
+/* back button: steps back through the app (closes a layer, then returns to earlier sections) instead of closing it */
+const NAV={ready:false,back:false,stack:[],exitAt:0,exitT:0,collY:0,inView:false};
 const DEV=load('pv.dev',null)||(()=>{const d='d'+Math.random().toString(36).slice(2,10);save('pv.dev',d);return d})();
 if(!S.dstats)S.dstats={[DEV]:load('pv.stats',{})};if(!S.dstats[DEV])S.dstats[DEV]={};S.stats=S.dstats[DEV];
 const saveStats=()=>save('pv.dstats',S.dstats);
@@ -985,7 +1007,7 @@ const artOf=t=>t?.art||artSVG(hash(t?.album||t?.artist||'x')%360,hash(t?.artist|
 function songRows(list,cap=400){S.list=list;const cur=S.cur?.id;
  return list.slice(0,cap).map((t,i)=>`<div class="song${t.id===cur?' cur':''}" data-i="${i}"><img src="${esc(artOf(t))}" alt="" loading="lazy"><div><b>${esc(t.title)}</b><small>${esc(t.artist)}${t.album?' · '+esc(t.album):''}${S.notes[t.id]?' · has a story':''}${OFF.url[t.id]?' · <span class="offmark">saved</span>':''}</small></div><span class="d">${t.dur?fmt(t.dur):''}</span><button class="love${S.loved[t.id]?' on':''}" data-love="${i}" aria-label="Love">${S.loved[t.id]?I.heartF:I.heart}</button></div>`).join('')
  +(list.length>cap?`<p class="note">Showing ${cap} of ${list.length}. Search to narrow it down.</p>`:'')}
-function renderColl(){const el=$('#coll'),q=S.q.trim().toLowerCase();$$('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.sub));
+function renderColl(){if(S.view&&!NAV.inView){NAV.inView=true;NAV.collY=scrollY}else if(!S.view)NAV.inView=false;const el=$('#coll'),q=S.q.trim().toLowerCase();$$('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.sub));
  if(!S.tracks.length&&offNow()){el.innerHTML=`<div class="empty"><b>Nothing saved for offline yet</b><p>Turn on Save songs as I listen in Sources, or open an album and tap Save for offline while you're connected.</p><button class="btn hot" data-go="sources">Go to sources</button></div>`;return}
  if(!S.tracks.length){el.innerHTML=`<div class="empty"><b>Your collection is empty</b><p>Add local songs or sign in to Plex in sources, or turn the demo station back on.</p><button class="btn hot" data-go="sources">Go to sources</button></div>`;return}
  if(S.view)return renderDetail(el);
@@ -1043,7 +1065,7 @@ $('#coll').onclick=e=>{const g=e.target.closest('[data-go]');if(g)return go(g.da
  const sa=e.target.closest('[data-salbum]');if(sa){S.view={type:'album',key:S.akeys[+sa.dataset.salbum]};S.q='';$('#q').value='';renderColl();window.scrollTo(0,0);return}
  const al=e.target.closest('[data-album]');if(al){S.view={type:'album',key:S.keys[+al.dataset.album]};renderColl();window.scrollTo(0,0);return}
  const L=e.target.closest('[data-letter]');if(L){openJump();return}
- if(e.target.closest('[data-back]')){S.view=null;renderColl();return}
+ if(e.target.closest('[data-back]')){const y=NAV.collY;S.view=null;renderColl();navScroll(y);return}
  if(e.target.closest('[data-pin]')){togglePin(S.view);renderColl();return}
  if(e.target.closest('[data-saveall]')){const L=S.detail.filter(t=>canSave(t)&&!OFF.url[t.id]);if(!L.length)return toast(S.detail.every(t=>OFF.url[t.id])?'Already saved for offline':'These songs can’t be saved');L.forEach(t=>offQueue(t,true));return toast(`Saving ${L.length} song${L.length===1?'':'s'} for offline`)}
  if(e.target.closest('[data-playall]'))return playList(S.detail,0);
@@ -1446,7 +1468,7 @@ function paintSecList(){const el=$('#secList');if(!el)return;el.innerHTML=PIV.fi
 document.addEventListener('change',e=>{const c=e.target.closest?.('[data-sec]');if(!c)return;if(c.checked)hideP.delete(c.dataset.sec);else hideP.add(c.dataset.sec);save('pv.hideP',[...hideP]);paintPivots()});
 PIV.forEach(([id,l])=>{const p=document.getElementById('pane-'+id);if(p){p.setAttribute('role','region');p.setAttribute('aria-label',l)}});
 $('#pivots').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)};
-function go(id){S.pane=id;if(id==='sources')try{renderOffList();paintOff()}catch(e){}$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
+function go(id){setTimeout(navPivot,0);if(NAV.ready&&!NAV.back&&S.pane!==id&&S.pane){NAV.stack.push({pane:S.pane,y:scrollY,view:S.view});if(NAV.stack.length>40)NAV.stack.shift()}S.pane=id;if(id==='sources')try{renderOffList();paintOff()}catch(e){}$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));$$('#pivots button').forEach(b=>{const on=b.dataset.p===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.title=(PIV.find(x=>x[0]===id)?.[1]||'').replace(/^./,c=>c.toUpperCase())+' · The Newspaper Music Player';
  const b=$(`#pivots [data-p="${id}"]`);b&&$('#pivots').scrollTo({left:b.offsetLeft-$('#pivots').offsetLeft-Math.max(16,innerWidth*.04),behavior:'smooth'});document.body.classList.toggle('np-on',id==='now');window.scrollTo(0,0);
  if(id==='sources'&&!S.plex&&CAN_NET)getPin().catch(()=>{});if(id!=='today'){ART=null;try{if(SPK.on)stopSpeak()}catch(e){}}if(id==='home'){renderHub();paintFacts()}if(id==='mixes')renderCharts();if(id==='about')$('#aboutVer').textContent=`Version ${APP_VERSION} · ${({web:'web app',pwa:'web app',android:'Android',mac:'Mac',darwin:'Mac',win32:'Windows',windows:'Windows'})[PLAT]||PLAT}`;if(id==='collection')renderColl();if(id==='today'){if(!ART)renderOTD();else renderArticle()}if(id==='radio')loadRadio();if(id==='pods')renderPods();if(id==='dj')renderDJ();if(id==='rewind')renderRewind();if(id==='now'&&S.cur)paintQueue()}
 {let sx=0,sy=0,ok=false;const m=$('#panes');m.addEventListener('touchstart',e=>{const t=e.target;ok=!t.closest('.pad,input,textarea,select,.grid,.chips,.sub,.hub');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -1955,13 +1977,49 @@ const FACTS=["Handel's Water Music premiered on a barge on the River Thames in 1
 let factI=load('pv.factI',Math.floor(Math.random()*FACTS.length));
 $('#readAloud').checked=load('pv.readAloud',false);$('#readAloud').onchange=e=>save('pv.readAloud',e.target.checked);$('#factsOn').checked=load('pv.facts',true);$('#factsOn').onchange=e=>{save('pv.facts',e.target.checked);paintFacts()};
 
+/* ---------- support the paper: a tip jar in the editor's voice (Buy Me a Coffee) ---------- */
+/* set this to the editor's Buy Me a Coffee page; the tip box and masthead link stay hidden while it's empty */
+const TIP_URL='';
+function tipBox(){return `<div class="tipbox" role="region" aria-label="Support the paper"><div class="tip-kick">A note from the editor</div><div class="tip-h">Keep the presses running</div>
+ <p>The Newspaper is free, with no ads and nothing about you for sale. It's made by one person. If it has become part of your day, you can buy the editor a coffee. Every cup goes toward new features and keeping the paper free for everyone.</p>
+ <div class="tip-rates" aria-hidden="true"><div><span>One cup</span><i></i><span>a thank-you</span></div><div><span>Three cups</span><i></i><span>a new feature</span></div><div><span>Five cups</span><i></i><span>the Sunday edition</span></div></div>
+ <button class="btn hot" data-tip>Buy the editor a coffee</button><p class="note" style="margin:10px auto 0">Opens Buy Me a Coffee in your browser.</p></div>`}
+function paintTips(){for(const id of ['hTip','aTip']){const el=$('#'+id);if(el)el.innerHTML=TIP_URL?tipBox():''}const m=$('#mhTip');if(m){m.hidden=!TIP_URL;if(m.previousSibling?.nodeType===3)m.previousSibling.textContent=TIP_URL?' · ':''}}
+function openTip(){const a=document.createElement('a');a.href=TIP_URL;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-tip]')){e.preventDefault();openTip()}});
+$('#mhTip').onclick=e=>{e.preventDefault();go('about');setTimeout(()=>$('#aTip')?.scrollIntoView({block:'center',behavior:'smooth'}),200)};
+paintTips();
+/* the section bar: fades at the edge when there's more to scroll, and keeps the current section in view */
+function navPivot(){const pv=$('#pivots'),ob=pv?.querySelector('.on');if(!pv)return;pv.classList.toggle('ovf',pv.scrollWidth>pv.clientWidth+2);if(!ob)return;
+ const r=ob.getBoundingClientRect(),pr=pv.getBoundingClientRect();if(r.left<pr.left+18||r.right>pr.right-36)pv.scrollBy({left:(r.left+r.width/2)-(pr.left+pr.width/2),behavior:'smooth'})}
+addEventListener('resize',()=>{clearTimeout(NAV.rz);NAV.rz=setTimeout(navPivot,150)});
+/* ---------- back button (Android, browser, mouse): one step back at a time; at the front page, press twice to close ---------- */
+function navScroll(y){requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y||0)))}
+function navGuard(){try{if(!history.state?.npGuard)history.pushState({npGuard:1},'')}catch(e){}}
+function navStep(){
+ if($('#car')&&!$('#car').hidden){closeCar();return true}
+ if($('#modal')?.classList.contains('on')){closeModal();return true}
+ if($('#tour')?.classList.contains('on')){endTour();return true}
+ if(S.pane==='collection'&&S.view){const y=NAV.collY;S.view=null;renderColl();navScroll(y);return true}
+ if(S.pane==='today'&&ART){try{if(SPK.what==='art')stopSpeak()}catch(e){}ART=null;renderOTD();navScroll(0);return true}
+ if(S.pane==='pods'&&pView){pView=null;renderPods();navScroll(0);return true}
+ while(NAV.stack.length){const p=NAV.stack.pop();if(p.pane===S.pane||!visPIV().some(x=>x[0]===p.pane))continue;
+  NAV.back=true;try{if(p.pane==='collection'&&p.view)S.view=p.view;go(p.pane)}finally{NAV.back=false}navScroll(p.y);return true}
+ const home=visPIV()[0][0];if(S.pane!==home){NAV.back=true;try{go(home)}finally{NAV.back=false}navScroll(0);return true}
+ return false}
+addEventListener('popstate',()=>{let stepped=false;try{stepped=navStep()}catch(e){stepped=true}
+ if(stepped){NAV.exitAt=0;navGuard();return}
+ // at the front page: the first press warns, a second press within 2.5 seconds closes the app
+ if(Date.now()-NAV.exitAt<2500){NAV.exitAt=0;clearTimeout(NAV.exitT);try{history.back()}catch(e){}return}
+ NAV.exitAt=Date.now();toast('Press back again to close The Newspaper');clearTimeout(NAV.exitT);NAV.exitT=setTimeout(()=>{NAV.exitAt=0;navGuard()},2500)});
+navGuard();
 /* ---------- installable web app ---------- */
 if(IS_PWA&&'serviceWorker' in navigator){try{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpd('The Newspaper was updated','Reload',()=>location.reload())})}catch(e){}}
 let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!matchMedia('(display-mode: standalone)').matches)showUpd('Install The Newspaper on this device','Install',async()=>{$('#updBar').hidden=true;installEv.prompt();installEv=null})});
 
 /* ---------- start ---------- */
-$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();paintSecList();go(visPIV()[0][0]);loadOTD();paintFacts();if(!load('pv.tour',false))setTimeout(startTour,1200);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
+$('#bPrev').innerHTML=$('#mPrev').innerHTML=I.prev;$('#bNext').innerHTML=$('#mNext').innerHTML=I.next;paintCtl();setAccent(null);rebuild();paintSecList();go(visPIV()[0][0]);NAV.ready=true;loadOTD();paintFacts();if(!load('pv.tour',false))setTimeout(startTour,1200);$('#npArt').src=artSVG(320,4);$('#miniArt').src=artSVG(320,4);
 if(load('px.pin',null))finishPlexReturn();else if(S.plex)loadPlex();else if(!CAN_NET)pmsg('Not connected. Plex works in the installed apps; this web preview cannot reach outside servers.');
 }
 </script>
