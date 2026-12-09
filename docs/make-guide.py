@@ -95,6 +95,8 @@ story += B(['<b>Collection</b> lists your music by artist and album, in album or
 story += [P('Now playing controls', 'h2')]
 rows = [['Button', 'What it does'], ['Shuffle / Repeat', 'Mix up the queue, or repeat the list or one song'], ['Love (heart)', 'Saves the song to Loved (and 5 stars in Plex)'],
   ['Share', 'Sends what you’re hearing, with a link, to text or social apps'], ['Car', 'Opens car mode (see section 11)'],
+  ['Cast', 'Sends Plex, radio and podcasts to a Chromecast (in Chrome or Edge) or an AirPlay speaker (in Safari on iPhone, iPad and Mac). Tap again to switch speakers or stop. Songs saved only on this device keep playing here.'],
+  ['Liner note, timer, Smart DJ, Copy queue', 'Always shown under the controls: write a liner note, set a session timer, start Smart DJ from this song, or copy the queue'],
   ['-15 / +30 / speed', 'Shown for podcasts: jump back 15 sec, ahead 30 sec, change speed (0.8× to 2×)']]
 t = Table([[P(a, 'cellb' if i == 0 else 'cell'), P(b, 'cellb' if i == 0 else 'cell')] for i, (a, b) in enumerate(rows)], colWidths=[1.7*inch, 4.8*inch])
 t.setStyle(TableStyle([('LINEBELOW', (0,0), (-1,0), 1, INK), ('LINEBELOW', (0,1), (-1,-1), 0.4, LINE), ('TOPPADDING', (0,0), (-1,-1), 4), ('BOTTOMPADDING', (0,0), (-1,-1), 4)]))

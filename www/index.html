@@ -599,13 +599,13 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
           <button id="bB15" class="podc" aria-label="Back 15 seconds" hidden>−15</button>
           <button id="bF30" class="podc" aria-label="Forward 30 seconds" hidden>+30</button>
           <button id="bRate" class="podc" aria-label="Playback speed" hidden>1×</button>
-          <button id="bMore" aria-label="More" aria-expanded="false" style="font-size:22px;letter-spacing:2px">···</button>
+          <button id="bCast" aria-label="Cast to Chromecast or AirPlay" title="Cast to Chromecast or AirPlay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><path d="M2 20h.01"/></svg></button>
         </div>
         <div class="pad" id="pad" role="application" aria-label="Touch pad: swipe sideways to skip, up or down for volume, tap to play or pause, hold to love">
           tap · swipe · slide · hold<span class="vol" id="padVol"></span>
         </div>
         <div class="story" id="story"></div>
-        <div class="tools" id="tools" hidden>
+        <div class="tools" id="tools">
           <button class="btn slim" id="bStory">Write liner note</button>
           <select id="sleep" aria-label="Session timer" style="width:auto;min-height:36px;padding:4px 12px;font-size:14px">
             <option value="0">Session timer: off</option><option value="15">Fade out in 15 min</option><option value="25">25 min focus session</option><option value="45">Fade out in 45 min</option><option value="60">Fade out in 60 min</option>
@@ -771,6 +771,7 @@ body.folded .mh-title{font-size:clamp(26px,4vw,38px)}
         <li><b>Radio and podcasts.</b> Stations from around the world, and every podcast: top shows by category, picks based on what you follow, and your subscriptions brought over from other apps.</li>
         <li><b>The Charts.</b> Free, legal music posted by the artists themselves, plus live concerts bands let fans share.</li>
         <li><b>Car mode.</b> Tap the car on Now Playing for giant buttons, swipe to skip, and a screen that stays on.</li>
+        <li><b>Cast.</b> Tap the cast button on Now Playing to send Plex, radio and podcasts to a Chromecast (Chrome and Edge) or AirPlay speaker (Safari on iPhone, iPad and Mac).</li>
         <li><b>Smart DJ, Fitter and Rewind.</b> Picks that follow your taste, a workout mix, and your listening year in review.</li>
       </ul>
       <h3>Your privacy</h3>
@@ -1037,8 +1038,15 @@ $('#jump').onclick=e=>{const b=e.target.closest('[data-j]');$('#jump').classList
 /* ---------- audio engine ---------- */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* iPhone and iPad only let a player that you started keep going on its own, so there we use one player for everything */
-const aL=new Audio(),aR=IOS?aL:new Audio();aL.preload=aR.preload='auto';const AUDIOS=[...new Set([aL,aR])];let A=aL,ctx=null,an=null,fbin=null,tok=0;
-function ensureCtx(){if(IOS)return;if(ctx){if(ctx.state!=='running')ctx.resume().catch(()=>{});return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination);ctx.onstatechange=()=>{if(ctx.state!=='running'&&S.want&&!document.hidden)ctx.resume().catch(()=>{})}}catch(e){ctx=null}}
+/* Safari (iPhone, iPad, Mac) sends sound to AirPlay, which needs one player and no Web Audio routing */
+const AIR=!!window.WebKitPlaybackTargetAvailabilityEvent,ONE=IOS||AIR;
+const aL=new Audio(),aR=ONE?aL:new Audio();aL.setAttribute('x-webkit-airplay','allow');aL.preload=aR.preload='auto';const AUDIOS=[...new Set([aL,aR])];let A=aL,ctx=null,an=null,fbin=null,tok=0;
+/* casting state (Chromecast and AirPlay); the rest of casting lives below the player controls */
+const CAST={on:false,sdk:false,player:null,ctl:null,t:null,time:0,dur:0,state:'',name:'',endFor:null,air:false};
+const casting=()=>CAST.on&&!!CAST.t&&CAST.t===S.cur;
+const isPlaying=()=>casting()?(CAST.state==='PLAYING'||CAST.state==='BUFFERING'):!A.paused;
+const castable=t=>!!t&&/^https?:/i.test(t.src||'');
+function ensureCtx(){if(ONE)return;if(ctx){if(ctx.state!=='running')ctx.resume().catch(()=>{});return}try{ctx=new (window.AudioContext||window.webkitAudioContext)();const s=ctx.createMediaElementSource(aL);an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.8;fbin=new Uint8Array(an.frequencyBinCount);s.connect(an);an.connect(ctx.destination);ctx.onstatechange=()=>{if(ctx.state!=='running'&&S.want&&!document.hidden)ctx.resume().catch(()=>{})}}catch(e){ctx=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 const applyVol=()=>{aL.volume=aR.volume=Math.max(0,Math.min(1,S.vol*S.fade))};applyVol();
 function playList(list,i){if(!list?.length)return;S.resumePending=false;S.dj=null;S.mixKey=null;S.mixQ=null;S.queue=list.slice();S.qi=Math.max(0,i);playAt(S.qi)}
@@ -1049,6 +1057,8 @@ async function playAt(i){const t=S.queue[i];if(!t)return;S.qi=i;ensureCtx();cons
  if(!src){paintNow();$('#npAlbum').textContent='Composing…';try{src=t.src=await renderDemo(t.gen)}catch(e){toast('This song could not be prepared');return}if(my!==tok)return}
  // start playback before any other work, so phones allow it to continue on its own in the background
  if(t.kind==='podcast'){const pp=S.podPos[t.id],sk=+(load('pv.pskip',{})[t.showId]||0);if(pp&&!pp.done&&pp.p>20)el.addEventListener('loadedmetadata',()=>{if(S.cur===t&&pp.p<(el.duration||1e9)-20)el.currentTime=pp.p},{once:true});else if(sk)el.addEventListener('loadedmetadata',()=>{if(S.cur===t&&sk<(el.duration||1e9)-60)el.currentTime=sk},{once:true})}
+ if(CAST.on){if(castable(t)){el.src=src;el.pause();paintNow();setSession(t);prepNext();paintPodCtl();if(t.kind==='radio')paintDial();const pp=t.kind==='podcast'&&S.podPos[t.id];castLoad(t,pp&&!pp.done?pp.p:0);paintCtl();return}
+  try{CAST.ctl.stop()}catch(e){}CAST.t=null;toast('Songs saved on this device play here. Plex, radio and podcasts cast.')}
  el.src=src;applyVol();const pr=el.play();el.playbackRate=t.kind==='podcast'?S.rate:1;paintNow();setSession(t);prepNext();paintPodCtl();if(t.kind==='radio')paintDial();
  try{await pr}catch(e){if(e.name==='NotAllowedError'){S.want=false;paintCtl();toast('Tap play to continue')}}}
 function continuation(){const t=S.cur;if(!t)return[];const inQ=new Set(S.queue.map(x=>x.id)),out=[];
@@ -1056,25 +1066,25 @@ function continuation(){const t=S.cur;if(!t)return[];const inQ=new Set(S.queue.m
  if(out.length)return out;const same=x=>(x.kind==='plex')===(t.kind==='plex');const dj=djPick(t,30).filter(same).slice(0,12);if(dj.length)return dj;
  // everything has already played: start a fresh shuffled round from the same source
  let pool=S.tracks.filter(x=>x.id!==t.id&&same(x));if(!pool.length)pool=S.tracks.filter(x=>x.id!==t.id);return pool.sort(()=>Math.random()-.5).slice(0,25)}
-function toggle(){if(!S.cur){const L=S.tracks;if(L.length)playList(L,0);return}ensureCtx();if(S.resumePending){S.resumePending=false;const at=S.resumeAt;const k=S.mixKey,q=S.mixQ;playAt(S.qi).then(()=>{S.mixKey=k;S.mixQ=q;if(at>5&&S.cur?.kind!=='podcast')A.addEventListener('loadedmetadata',()=>{try{A.currentTime=at}catch(e){}},{once:true})});return}if(A.paused){S.want=true;A.play().catch(()=>{})}else{S.want=false;A.pause()}}
-function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-6)extendMix();if(auto&&S.repeat===2){A.currentTime=0;A.play();return}
+function toggle(){if(casting()){S.want=CAST.player.isPaused;CAST.ctl.playOrPause();return}if(!S.cur){const L=S.tracks;if(L.length)playList(L,0);return}ensureCtx();if(S.resumePending){S.resumePending=false;const at=S.resumeAt;const k=S.mixKey,q=S.mixQ;playAt(S.qi).then(()=>{S.mixKey=k;S.mixQ=q;if(at>5&&S.cur?.kind!=='podcast')A.addEventListener('loadedmetadata',()=>{try{A.currentTime=at}catch(e){}},{once:true})});return}if(A.paused){S.want=true;A.play().catch(()=>{})}else{S.want=false;A.pause()}}
+function next(auto){if(!S.queue.length)return;if(S.mixKey&&S.mixQ&&S.cur?.kind==='mix'&&S.qi>=S.queue.length-6)extendMix();if(auto&&S.repeat===2){if(casting())castLoad(S.cur,0);else{A.currentTime=0;A.play()}return}
  if(S.dj&&S.qi>=S.queue.length-3)S.queue.push(...djPick(S.cur,12));
  let n=S.shuffle&&!S.dj?Math.floor(Math.random()*S.queue.length):S.qi+1;if(n>=S.queue.length){if(S.repeat===1)n=0;else if(load('pv.keepgo',true)&&!['radio','podcast','mix'].includes(S.cur?.kind)){const more=continuation();if(!more.length){S.want=false;A.pause();return}S.queue.push(...more);toast('Keeps playing: '+(more[0].aa===S.cur?.aa?'more from '+more[0].aa:'Smart DJ picks'))}else{S.want=false;A.pause();return}}
  if(auto&&S.queue[n]?.kind==='podcast'){while(n<S.queue.length-1&&S.podPos[S.queue[n].id]?.done)n++}playAt(n)}
-function prev(){if(A.currentTime>4){A.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
+function prev(){if(casting()){if(CAST.time>4){CAST.player.currentTime=0;CAST.ctl.seek();return}}else if(A.currentTime>4){A.currentTime=0;return}playAt(Math.max(0,S.qi-1))}
 /* self-healing playback: a dropped stream reconnects and carries on from the same second */
 let lastPos=0,lastAdv=Date.now(),recN=0,recFor=null,recAt=0;
-function tryRecover(why){const t=S.cur,el=A;if(!t||!S.want||!el.src||el.src.startsWith('blob:')||el.src.startsWith('data:'))return false;
+function tryRecover(why){if(casting())return true;const t=S.cur,el=A;if(!t||!S.want||!el.src||el.src.startsWith('blob:')||el.src.startsWith('data:'))return false;
  if(recFor!==t.id){recFor=t.id;recN=0}if(recN>=3)return false;recN++;const at=t.live?0:Math.max(0,lastPos-1);recAt=at;
  const base=el.src.replace(/([?&])np_r=\d+&?/,'$1').replace(/[?&]$/,'');const fresh=base+(base.includes('?')?'&':'?')+'np_r='+Date.now();
  if(recN===1)toast('Connection hiccup. Picking up where it left off…');
- setTimeout(()=>{if(S.cur!==t||A!==el)return;lastAdv=Date.now();try{el.src=fresh;el.load();if(at>1)el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){}},{once:true});el.play().catch(()=>{})}catch(e){}},600*recN);return true}
+ setTimeout(()=>{if(S.cur!==t||A!==el||casting())return;lastAdv=Date.now();try{el.src=fresh;el.load();if(at>1)el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){}},{once:true});el.play().catch(()=>{})}catch(e){}},600*recN);return true}
 for(const el of AUDIOS){
  el.addEventListener('play',paintCtl);el.addEventListener('pause',paintCtl);
  el.addEventListener('timeupdate',()=>{if(el!==A)return;const c=el.currentTime;if(Math.abs(c-lastPos)>.15)lastAdv=Date.now();lastPos=c;if(recN&&c>recAt+15)recN=0});
  el.addEventListener('loadstart',()=>{if(el===A)lastAdv=Date.now()});
  el.addEventListener('ended',()=>{if(el===A){const t=S.cur;const real=isFinite(el.duration)&&el.duration>0?el.duration:t?.dur;if(t&&!t.live&&real>30&&lastPos<real-8&&tryRecover('ended early'))return;if(S.cur?.kind==='podcast'){savePodPos(S.cur.id,{p:0,done:1,t:Date.now(),e:epMeta(S.cur)});queueSync()}countPlay(true);next(true)}});
- el.addEventListener('error',()=>{if(el!==A||!el.src||el.src.startsWith('data:audio/wav'))return;if(navigator.onLine&&tryRecover('error'))return;S.errRun=(S.errRun||0)+1;
+ el.addEventListener('error',()=>{if(casting())return;if(el!==A||!el.src||el.src.startsWith('data:audio/wav'))return;if(navigator.onLine&&tryRecover('error'))return;S.errRun=(S.errRun||0)+1;
   if(S.errRun>=5||!navigator.onLine){S.want=false;paintCtl();toast(navigator.onLine?"Several songs in a row wouldn't play. Try another mix or station.":"You're offline. Your own music files still play.");S.errRun=0;return}
   toast('Could not play '+(S.cur?.title||'that song')+', skipping');setTimeout(()=>next(true),800)});
  el.addEventListener('playing',()=>{if(el===A)S.errRun=0});
@@ -1086,8 +1096,8 @@ for(const el of AUDIOS){
   if(S.cur?.kind==='podcast'&&Date.now()-podSaveT>5000){podSaveT=Date.now();savePodPos(S.cur.id,{p:c,d:isFinite(d)?d:S.cur.dur,t:Date.now(),e:epMeta(S.cur)})}
   if(!S.counted&&!S.cur?.live&&(c>30||(d&&c>d*.5)))countPlay();if(!S.scrobbled&&d&&c>d*.9){S.scrobbled=true;scrobble(S.cur)}})}
 setInterval(()=>{if(S.want&&S.cur&&A.ended&&!A.seeking)next(true)},2000);
-let dragging=false;const sk=$('#seek');sk.addEventListener('input',()=>{dragging=true;const d=A.duration||S.cur?.dur||0;sk.style.setProperty('--p',sk.value/10+'%');$('#tCur').textContent=fmt(sk.value/1000*d)});
-sk.addEventListener('change',()=>{const d=A.duration||0;if(d&&isFinite(d)&&!S.cur?.live)A.currentTime=sk.value/1000*d;dragging=false});
+let dragging=false;const sk=$('#seek');sk.addEventListener('input',()=>{dragging=true;const d=casting()?CAST.dur||S.cur?.dur||0:A.duration||S.cur?.dur||0;sk.style.setProperty('--p',sk.value/10+'%');$('#tCur').textContent=fmt(sk.value/1000*d)});
+sk.addEventListener('change',()=>{if(casting()){if(CAST.dur&&!S.cur?.live){CAST.player.currentTime=sk.value/1000*CAST.dur;CAST.ctl.seek()}dragging=false;return}const d=A.duration||0;if(d&&isFinite(d)&&!S.cur?.live)A.currentTime=sk.value/1000*d;dragging=false});
 function stat(t){mCache=null;return S.stats[t.id]||(S.stats[t.id]={p:0,s:0,n:t.title,a:t.artist})}
 function countPlay(){if(S.counted||!S.cur||S.cur.live)return;S.counted=true;const t=S.cur,st=stat(t);st.p++;st.l=Date.now();st.n=t.title;st.a=t.artist;
  S.hist.push({id:t.id,n:t.title,a:t.artist,t:Date.now(),d:DEV});if(S.hist.length>3000)S.hist.splice(0,S.hist.length-3000);saveStats();save('pv.hist',S.hist);queueSync()}
@@ -1128,7 +1138,7 @@ function paintNow(){const t=S.cur;if(!t)return;const art=artOf(t);
  $('#npCap').textContent=t.kind==='podcast'?`Pictured: the artwork for ${t.aa}.`:t.kind==='radio'?`Pictured: ${t.title}.`:`Pictured: the cover of ${plain?'this single':'“'+t.album+'”'} by ${t.aa||t.artist}.`;$('#npArtist').textContent=t.artist.toLowerCase();$('#npTitle').textContent=t.title;$('#npAlbum').textContent=albLine||' ';$('#npAlbum').classList.toggle('noalb',plain);
  $('#giant').textContent=(t.artist+'  ').toLowerCase().repeat(3);$('#miniTitle').textContent=t.title;$('#miniSub').textContent=t.artist;$('#tDur').textContent=fmt(t.dur);
  setAccent(t);paintStory();paintCtl();paintQueue();setBackdrop(art);if(S.pane==='collection')$$('#coll .song').forEach(r=>r.classList.toggle('cur',S.list[+r.dataset.i]?.id===t.id))}
-function paintCtl(){const playing=!A.paused;$('#bPlay').innerHTML=playing?I.pause:I.play;$('#mPlay').innerHTML=playing?I.pause:I.play;
+function paintCtl(){const playing=isPlaying();$('#bPlay').innerHTML=playing?I.pause:I.play;$('#mPlay').innerHTML=playing?I.pause:I.play;
  $('#bShuf').innerHTML=I.shuf;$('#bShuf').classList.toggle('on',S.shuffle);$('#bRep').innerHTML=S.repeat===2?I.rep1:I.rep;$('#bRep').classList.toggle('on',S.repeat>0);
  const lv=S.cur&&S.loved[S.cur.id];$('#bLove').innerHTML=lv?I.heartF:I.heart;$('#bLove').classList.toggle('on',!!lv);if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'}
 function paintStory(){const t=S.cur,n=t&&S.notes[t.id];$('#story').style.display=n?'block':'none';if(n)$('#story').innerHTML=`<q>${esc(n.text)}</q><div class="small muted" style="margin-top:8px">liner note · ${new Date(n.at).toLocaleDateString()}</div>`;$('#bStory').textContent=n?'Edit liner note':'Write liner note'}
@@ -1139,7 +1149,44 @@ let bgI=0;function setBackdrop(url){const L=$$('#npBg .ph');bgI^=1;L[bgI].style.
 $('#bShuf').onclick=()=>{S.shuffle=!S.shuffle;paintCtl();toast(S.shuffle?'Shuffle on':'Shuffle off')};
 $('#bRep').onclick=()=>{S.repeat=(S.repeat+1)%3;paintCtl();toast(['Repeat off','Repeat all','Repeat this song'][S.repeat])};
 $('#bLove').onclick=()=>toggleLove(S.cur);
-$('#bMore').onclick=()=>{const t=$('#tools');t.hidden=!t.hidden;$('#bMore').setAttribute('aria-expanded',!t.hidden)};$('#miniOpen').onclick=()=>go('now');
+$('#miniOpen').onclick=()=>go('now');
+/* ---------- casting: Chromecast (Google Cast in Chrome and Edge) and AirPlay (Safari on iPhone, iPad and Mac) ---------- */
+function castLoad(t,at){const s=cast.framework.CastContext.getInstance().getCurrentSession();if(!s)return;const ch=chrome.cast.media;CAST.t=t;CAST.endFor=null;CAST.time=at||0;CAST.dur=t.dur||0;
+ const ext=((t.file||t.src).split('?')[0].match(/\.(\w+)$/)||[])[1]?.toLowerCase()||'';const mime={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg',oga:'audio/ogg',wav:'audio/wav'}[ext]||'audio/mpeg';const m=new ch.MediaInfo(t.src,mime);const md=new ch.MusicTrackMediaMetadata();md.title=t.title||'';md.artist=t.artist||'';md.albumName=t.album||'';
+ if(t.art&&/^https?:/i.test(t.art))md.images=[new chrome.cast.Image(t.art)];m.metadata=md;m.streamType=t.live?ch.StreamType.LIVE:ch.StreamType.BUFFERED;
+ const r=new ch.LoadRequest(m);r.autoplay=true;r.currentTime=t.live?0:(at||0);S.want=true;
+ s.loadMedia(r).catch(()=>{if(S.cur!==t)return;toast('The speaker could not play '+(t.title||'that')+', skipping');setTimeout(()=>{if(S.cur===t)next(true)},900)})}
+function castTick(){if(!casting())return;const c=CAST.time,d=CAST.dur||S.cur?.dur||0,pct=d?c/d*100:0;
+ if(S.cur.live){$('#tCur').textContent='LIVE';$('#tDur').textContent='';$('#miniBar').style.width='100%';return}
+ if(!dragging){$('#seek').value=d?c/d*1000:0;$('#seek').style.setProperty('--p',pct+'%');$('#tCur').textContent=fmt(c);if(d)$('#tDur').textContent=fmt(d)}$('#miniBar').style.width=pct+'%';
+ if(!S.counted&&(c>30||(d&&c>d*.5)))countPlay();if(!S.scrobbled&&d&&c>d*.9){S.scrobbled=true;scrobble(S.cur)}}
+function paintCast(){const b=$('#bCast');if(!b)return;const on=CAST.on||CAST.air;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Casting'+(CAST.name?' to '+CAST.name:'')+'. Tap to change or stop':'Cast to Chromecast or AirPlay')}
+function castJoined(){const s=cast.framework.CastContext.getInstance().getCurrentSession();CAST.on=true;CAST.name=s?.getCastDevice()?.friendlyName||'';paintCast();
+ const t=S.cur,wasOn=!A.paused||S.want,at=A.currentTime||0;A.pause();
+ if(t&&castable(t)&&wasOn)castLoad(t,t.live?0:at);else if(t&&wasOn&&!castable(t)){A.play().catch(()=>{});toast('Songs saved on this device play here. Plex, radio and podcasts cast.')}
+ toast('Casting to '+(CAST.name||'your speaker'));paintCtl()}
+function castLeft(){const t=CAST.t,at=CAST.time,want=S.want&&CAST.state!=='PAUSED';CAST.on=false;CAST.t=null;CAST.state='';paintCast();
+ if(t&&S.cur===t&&A.src){if(!t.live&&at>1){try{A.currentTime=at}catch(e){}}if(want)A.play().catch(()=>{})}
+ toast('Playing on this device');paintCtl()}
+function castSetup(){const F=cast.framework,c=F.CastContext.getInstance();
+ c.setOptions({receiverApplicationId:chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+ CAST.sdk=true;CAST.player=new F.RemotePlayer();CAST.ctl=new F.RemotePlayerController(CAST.player);const E=F.RemotePlayerEventType,P=CAST.player;
+ CAST.ctl.addEventListener(E.IS_CONNECTED_CHANGED,()=>{if(P.isConnected&&!CAST.on)castJoined();else if(!P.isConnected&&CAST.on)castLeft()});
+ CAST.ctl.addEventListener(E.CURRENT_TIME_CHANGED,()=>{CAST.time=P.currentTime||0;castTick()});
+ CAST.ctl.addEventListener(E.DURATION_CHANGED,()=>{if(P.duration>0){CAST.dur=P.duration;if(casting()&&S.cur)S.cur.dur=P.duration}castTick()});
+ CAST.ctl.addEventListener(E.PLAYER_STATE_CHANGED,()=>{CAST.state=P.playerState||'';paintCtl();try{paintCar()}catch(e){}
+  if(CAST.state==='IDLE'&&casting()){const ms=c.getCurrentSession()?.getMediaSession(),why=ms?.idleReason;const t=S.cur;
+   if(why==='FINISHED'&&CAST.endFor!==t.id){CAST.endFor=t.id;countPlay(true);next(true)}
+   else if(why==='ERROR'&&CAST.endFor!==t.id){CAST.endFor=t.id;toast('The speaker could not play '+(t.title||'that')+', skipping');setTimeout(()=>{if(S.cur===t)next(true)},900)}}});
+ c.addEventListener(F.CastContextEventType.CAST_STATE_CHANGED,paintCast);if(P.isConnected)castJoined()}
+if(!IS_APP&&!AIR&&window.chrome){window.__onGCastApiAvailable=ok=>{if(ok)try{castSetup()}catch(e){}};const sc=document.createElement('script');sc.async=true;sc.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';document.head.appendChild(sc)}
+if(AIR)aL.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',()=>{CAST.air=!!aL.webkitCurrentPlaybackTargetIsWireless;paintCast();toast(CAST.air?'Playing on AirPlay':'Playing on this device')});
+$('#bCast').onclick=()=>{
+ if(CAST.sdk){const c=cast.framework.CastContext.getInstance();if(c.getCastState()==='NO_DEVICES_AVAILABLE')return toast('No Chromecast found. Make sure it’s on the same Wi-Fi as this device');c.requestSession().catch(e=>{if(e&&e!=='cancel')toast('Could not connect to that speaker')});return}
+ if(AIR&&aL.webkitShowPlaybackTargetPicker){if(!aL.src&&S.cur){toast('Press play, then choose your AirPlay speaker');return}aL.webkitShowPlaybackTargetPicker();return}
+ if(A.remote?.prompt){if(!A.src)return toast('Play something first, then cast it');A.remote.prompt().catch(e=>toast(e?.name==='NotFoundError'?'No Chromecast found on this Wi-Fi':e?.name==='NotSupportedError'?'This song can’t be cast':'Casting isn’t available here'));return}
+ toast(IS_APP?'To cast, open thenewspaperplayer.com in Chrome (Chromecast) or Safari (AirPlay)':'Casting works in Chrome, Edge (Chromecast) and Safari (AirPlay)')};
+paintCast();
 $('#bDjHere').onclick=()=>S.cur?startDJ({seed:S.cur}):toast('Play something first');
 $('#bCopyQ').onclick=()=>{const txt=S.queue.slice(Math.max(0,S.qi)).map((t,i)=>`${i+1}. ${t.title} — ${t.artist}${t.dur?' ('+fmt(t.dur)+')':''}`).join('\n');copy(txt,'Queue copied')};
 function copy(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>{openModal('Copy this','Select all and copy.',txt,null)})}
@@ -1784,7 +1831,7 @@ addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourShow()
 /* car mode */
 let carLock=null,carT=null,carX0=null,carRet=null;
 async function carWake(){try{if('wakeLock' in navigator&&!$('#car').hidden)carLock=await navigator.wakeLock.request('screen')}catch(e){}}
-function paintCar(){if($('#car').hidden)return;const t=S.cur,playing=!A.paused;$('#carPlay').innerHTML=playing?I.pause:I.play;
+function paintCar(){if($('#car').hidden)return;const t=S.cur,playing=isPlaying();$('#carPlay').innerHTML=playing?I.pause:I.play;
  $('#carTitle').textContent=t?t.title:'Nothing playing';$('#carArtist').textContent=t?(t.artist||''):'Pick something to play';if(t){const a=artOf(t);if($('#carArt').getAttribute('src')!==a)$('#carArt').src=a}
  const d=A.duration||t?.dur||0;$('#carBar').style.width=t?.live?'100%':d&&isFinite(d)?Math.min(100,A.currentTime/d*100)+'%':'0';
  const lv=t&&S.loved[t.id];$('#carLove').classList.toggle('on',!!lv);$('#carLove').textContent=lv?'Loved':'Love';$('#carLove').setAttribute('aria-pressed',!!lv);
