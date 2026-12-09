@@ -96,6 +96,7 @@ story += [P('Now playing controls', 'h2')]
 rows = [['Button', 'What it does'], ['Shuffle / Repeat', 'Mix up the queue, or repeat the list or one song'], ['Love (heart)', 'Saves the song to Loved (and 5 stars in Plex)'],
   ['Share', 'Sends what you’re hearing, with a link, to text or social apps'], ['Car', 'Opens car mode (see section 11)'],
   ['Cast', 'Sends Plex, radio and podcasts to a Chromecast (in Chrome or Edge) or an AirPlay speaker (in Safari on iPhone, iPad and Mac). Tap again to switch speakers or stop. Songs saved only on this device keep playing here.'],
+  ['Save for offline', 'Saves the song on this device so it plays with no connection. Tap again to remove it.'],
   ['Liner note, timer, Smart DJ, Copy queue', 'Always shown under the controls: write a liner note, set a session timer, start Smart DJ from this song, or copy the queue'],
   ['-15 / +30 / speed', 'Shown for podcasts: jump back 15 sec, ahead 30 sec, change speed (0.8× to 2×)']]
 t = Table([[P(a, 'cellb' if i == 0 else 'cell'), P(b, 'cellb' if i == 0 else 'cell')] for i, (a, b) in enumerate(rows)], colWidths=[1.7*inch, 4.8*inch])
@@ -138,6 +139,12 @@ story.append(PageBreak())
 
 story += section('Section 10', 'Smart DJ, Fitter and Rewind')
 story += B(['<b>Smart DJ</b> builds a nonstop mix from your library that follows what you love and play most.', '<b>Fitter</b> makes a workout mix from your music.', '<b>Rewind</b> is your listening year in review: top songs, artists and hours.'])
+story += [P('Offline listening', 'h2')]
+story += B(['<b>Save as you listen:</b> once a song has played for 30 seconds, it is saved on this device. Turn this off in Sources › Offline.',
+  '<b>Save on purpose:</b> tap <b>Save for offline</b> under the controls on Now playing, or on any album or artist page. <b>Save the queue</b> in Sources › Offline saves everything coming up.',
+  '<b>Offline mode</b> (Sources › Offline) shows and plays only saved songs. When the device loses its connection, the app switches to saved songs on its own, and the masthead reads <b>Offline edition</b>.',
+  'Plex songs, Charts songs, podcast episodes and your own files can be saved. Live radio can’t. Saved songs are marked <b>saved</b> in your lists and play from the device even when you’re online.',
+  '<b>Space:</b> pick 1 to 25 GB. When it fills, the songs you haven’t played in the longest are removed first; songs you saved by hand and loved songs stay. Remove one with ✕ in the list, or <b>Remove all</b>.'])
 story += section('Section 11', 'Car mode')
 story += [P('Tap the <b>car</b> button on Now playing.')]
 story += B(['Three giant buttons: back, play/pause and next.', '<b>Swipe left or right</b> anywhere to skip.', 'Big song title, artist, progress bar and a clock.', 'The screen stays on while car mode is open.', '<b>Love</b> and <b>Radio</b> buttons along the bottom; <b>Done</b> leaves car mode.', 'If you close the app in car mode, it reopens in car mode.'])
